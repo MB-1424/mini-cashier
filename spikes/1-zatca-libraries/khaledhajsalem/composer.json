@@ -1,0 +1,13 @@
+{
+  "name": "mini-cashier/spike-zatca-khaledhajsalem",
+  "description": "Spike 1: sign golden documents with khaledhajsalem/zatca-php.",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": "~8.4.0",
+    "khaledhajsalem/zatca-php": "1.2.1"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

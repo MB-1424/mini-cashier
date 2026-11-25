@@ -46,10 +46,10 @@ Update this block at the end of every work session and at every status change.
 - Current step: 1
 - Branch: `step-1-guardrails`
 - State: in progress
-- Next action: spikes 1 and 2 (ZATCA validator), spike 4 (Sunmi hello receipt and the Android CI job), staging database and deploy; each waits for an owner answer listed in the newest `docs/PROGRESS.md` entry
-- Done so far: skeleton, all checks and CI with `guard`, spike 3 (D-8)
+- Next action: spikes 1 and 2 with ZATCA's validator, then staging database and deploy; each waits for an owner action listed in the newest `docs/PROGRESS.md` entry
+- Done so far: skeleton, all checks and CI with `guard` (6 jobs), spike 3 (D-8), spike 4 printed on the device (D-10; owner QR scan open), health check with database, spike 1 groundwork
 - Last approved merge: none
-- Blockers: owner answers (shop questions, branch protection choice, Android and ZATCA SDK downloads, Supabase and Vercel linking)
+- Blockers: owner actions (QR scan, ZATCA SDK terms, sandbox API go-ahead, Supabase and Vercel linking); shop answers come later
 
 ## 4. The six steps
 

@@ -47,3 +47,6 @@ local.properties
 *.aab
 captures/
 .kotlin/
+
+# ZATCA's SDK (validator): downloaded by the owner from zatca.gov.sa, never committed.
+spikes/1-zatca-libraries/sdk/

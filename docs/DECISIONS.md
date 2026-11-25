@@ -162,3 +162,50 @@ Future check:     security: revisit if a second person or tool gets push access,
 Verified by:      GitHub API on 2026-11-25: `GET /repos/MB-1424/mini-cashier/rulesets` → 403
                   "Upgrade to GitHub Pro or make this repository public to enable this feature".
 Rollback:         upgrade the account and protect `main` (require the CI jobs, no direct pushes).
+
+## D-10 — Spike 4: the receipt is a bitmap, printed through Sunmi's printer library            (2026-11-25, step 1)
+Plan said:        E1: the device draws one 384-px bitmap (Arabic text and QR) from server data;
+                  Sunmi printer library behind `ReceiptPrinter`.
+Done instead:     As planned, proven on the Sunmi V2 Pro (Android 7.1.2): Android's own text
+                  layout draws Arabic correctly, `com.sunmi:printerlibrary` 1.0.24 prints the
+                  bitmap, and the printer reported success. New dependencies (spike only until
+                  Step 5): `com.sunmi:printerlibrary` 1.0.24 (vendor SDK), `com.google.zxing:core`
+                  3.5.4 (Apache-2.0, QR encoding), JUnit 4.13.2 (tests).
+                  Toolchain: Gradle 9.9.2 (wrapper checksum pinned), AGP 9.5.2 with built-in
+                  Kotlin, JDK 17, `compileSdk` 36. Android Lint treats warnings as errors;
+                  `GradleDependency` and `OldTargetApi` are off so that an upstream release
+                  cannot turn CI red by itself.
+Why it is better: Confirms the plan. Two findings for Step 5: left-to-right values (dates,
+                  numbers with separators, ids) must be embedded or Arabic text reorders them;
+                  `java.util.Base64` does not exist on API 25, and the device does not need it.
+Future check:     maintenance: the Sunmi library is the vendor's own; lock-in: it sits behind
+                  `ReceiptPrinter`; SoftPOS add-on: not affected.
+                  Open: the owner scans the printed QR; print time is not measured yet.
+Verified by:      `spikes/4-hello-receipt` (4 unit tests, for example "the QR drawn for the sample
+                  payload reads back as the same text"); logcat `print result: Printed`;
+                  https://developer.android.com/build/releases/gradle-plugin
+Rollback:         not applicable.
+
+## D-11 — Android: minSdk 25, and Roborazzi for the receipt golden image            (2026-11-25, step 1)
+Plan said:        E7: decide `minSdk` in Step 1 (the V2 Pro is API 25; the later SoftPOS SDK needs
+                  26 or higher). E9: choose the screenshot/golden tool in Step 1; Google's own
+                  plugin is unmaintained and its replacement is experimental.
+Done instead:     `minSdk` 25 for V1. Roborazzi (on Robolectric native graphics, JVM) for the
+                  receipt-bitmap golden image and the few screen goldens.
+Why it is better: minSdk 25 is the only value that runs on the shop's V2 Pro; AndroidX's
+                  minimum is below it. The SoftPOS add-on will need a newer device anyway
+                  (plan Part G: Sunmi V3), and raising `minSdk` then is a one-line change.
+                  Roborazzi is the one actively released JVM tool (monthly releases) and can
+                  capture a plain `Bitmap`, which is exactly what the receipt is. Google's
+                  standalone screenshot plugin is documented as no longer maintained and its
+                  successor is experimental; Paparazzi's stable line dates from 2024 and its
+                  2.0 alphas need Java 21.
+Future check:     Not yet proven here: that Robolectric's native graphics shapes Arabic like the
+                  device does, and that Roborazzi works with AGP 9.5. Both are checked at the
+                  start of Step 5 before any app code; the fallback is a golden test that runs
+                  on the device. Robolectric's lowest simulated SDK is 24, so API 25 is covered.
+Verified by:      documentation only, read on 2026-11-25:
+                  https://developer.android.com/studio/preview/compose-screenshot-testing,
+                  https://github.com/takahirom/roborazzi, https://github.com/cashapp/paparazzi,
+                  https://github.com/robolectric/robolectric/releases
+Rollback:         choose the on-device golden test instead; no app code depends on the tool yet.

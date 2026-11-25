@@ -22,6 +22,31 @@ Blockers:  <or "none">
 
 ## Log
 
+## 2026-11-25 — Step 1 — in progress (end of second session)
+Branch:    step-1-guardrails
+Done:      - D-9: no branch protection on `main`, accepted by the owner (guard and CI are the lock).
+           - Spike 4: Android toolchain installed (platform 36, build-tools 36.0.0; no emulator, no
+             system image); `spikes/4-hello-receipt` builds, passes 4 unit tests and Android Lint, and
+             printed the sample receipt on the Sunmi V2 Pro (printer reported success). D-10, D-11.
+           - CI: `android` job added (6 jobs, all green on run for commit 0d81d03).
+           - `/api/health` now reports whether the database answers (503 when it does not).
+           - Spike 1 groundwork: both ZATCA libraries installed and sign offline on PHP 8.4;
+             comparison so far in `spikes/1-zatca-libraries/README.md`.
+Evidence:  `JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run check` (all passed, 0 failed): guard
+           passed; format passed; lint 0 problems; typecheck passed; repository checks passed;
+           unit 112 passed; pgTAP 19 passed; integration 8 passed; end-to-end 3 passed; signer 4
+           passed; android 4 passed, lint clean, debug APK built. CI run for the last commit of
+           the session is named in the report to the owner.
+Outcomes:  none proven yet (all pending, see `docs/OUTCOMES.md`).
+Decisions: D-9 accepted risk (no branch protection); D-10 spike 4 result; D-11 minSdk 25 and Roborazzi.
+Owner:     Needed: (1) scan the printed QR; (2) ZATCA SDK: the official page requires accepting its
+           terms: the owner downloads it into `spikes/1-zatca-libraries/sdk/`, or tells the agent
+           to accept on his behalf; (3) a yes for calling ZATCA's sandbox (developer portal) API
+           with sample data; (4) Supabase staging link and Vercel project; (5) shop answers (later).
+Next:      Spikes 1 and 2 with the validator (golden set through both libraries, VAT rule on the
+           awkward baskets), staging database and deploy, pooler check from D-8, end-of-step report.
+Blockers:  Items 1 to 4 above.
+
 ## 2026-11-25 — Step 1 — in progress (end of first session)
 Branch:    step-1-guardrails
 Done:      - Skeleton (plan E2), docs skeleton, `.env.example`, command tables in CLAUDE.md files.
