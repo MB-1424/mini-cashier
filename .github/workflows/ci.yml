@@ -61,7 +61,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run db:start
       - run: npm run db:test
 
   e2e:

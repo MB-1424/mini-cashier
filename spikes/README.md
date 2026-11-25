@@ -1,0 +1,11 @@
+# Spikes
+
+Step 1 proofs, kept as a record (plan Part F, Step 1). Each spike has its own folder with a short
+README (question, method, result) and is closed by an entry in `docs/DECISIONS.md`.
+
+| Spike | Question | State |
+|---|---|---|
+| 1 | Which PHP ZATCA library signs documents that pass ZATCA's validator? | not started |
+| 2 | Does the VAT rule pass the validator on awkward baskets? | not started |
+| 3 | Does issuing hold up under 50 concurrent confirmations with a slow, failing signer? | not started |
+| 4 | Does the Sunmi V2 Pro print Arabic text and a scannable QR? | not started |

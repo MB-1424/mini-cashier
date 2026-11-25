@@ -91,7 +91,7 @@ Habits from older tutorials are wrong for the versions seen in research (TypeScr
 - **DB-13** `[fixed O13]` Functions are `security invoker` by default. A `security definer` function sets `search_path = ''`, uses fully qualified names, and revokes from `public` then grants explicitly in the same migration.
   Why: a definer function with a loose search path is a privilege escalation. Check: pgTAP over `pg_proc`.
 - **DB-14** `[fixed C6]` Schema changes are forward-only migration files, one concern per file, each starting with a comment: what, why, risk, how to verify. A merged migration is never edited. A reset from zero must pass.
-  Why: the database history must be replayable. Check: guard check; reset in the test suite.
+  Why: the database history must be replayable. Check: `npm run guard`; `tools/checks/migrations.ts`; `npm run db:test` resets from zero.
 - **DB-15** `[advisory]` Triggers are used only for immutability and deferred invariant checks. Business logic lives in explicit functions.
   Why: hidden trigger logic makes the write path unreadable. Check: review against this rule.
 - **DB-16** `[fixed O11]` Every state change writes its audit row inside the same write function and transaction.
@@ -126,7 +126,7 @@ Habits from older tutorials are wrong for the versions seen in research (TypeScr
 - **API-9** `[advisory]` `/api/v1` changes are additive only. Removing or renaming a field, or changing a meaning, needs `/api/v2`.
   Why: an installed app must keep working. Check: contract diff in review.
 - **API-10** `[advisory]` Nothing under `/api` is cached: no `revalidate`, no `force-static`, no `use cache`; every response sends `Cache-Control: no-store`. Node runtime only.
-  Why: financial data must never be served stale or to the wrong user. Check: grep check; header test per route.
+  Why: financial data must never be served stale or to the wrong user. Check: `tools/checks/api-cache.ts`; header test per route.
 - **API-11** `[advisory]` Lists use cursor pagination on an immutable key with a fixed maximum `limit`. Timestamps on the wire are ISO 8601 UTC.
   Why: offsets shift as invoices are appended. Check: pagination test with inserts between pages.
 - **API-12** `[advisory]` The owner panel reads and writes through the same feature functions as the API. A rule never exists in two places.
@@ -136,11 +136,11 @@ Habits from older tutorials are wrong for the versions seen in research (TypeScr
 
 - **TS-1** `[advisory]` `tsconfig`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `erasableSyntaxOnly`, `verbatimModuleSyntax`. Confirm which flags Next.js overrides.
   Why: `strict` alone leaves index reads and optional properties unchecked.
-  Check: type-check command; a test that reads the tsconfig and asserts these keys. Relaxing a flag to get green breaks root `CLAUDE.md` section 2, item 5.
+  Check: `npm run typecheck`; `tools/checks/tsconfig-flags.ts` (in `npm run check:repo`). Relaxing a flag to get green breaks root `CLAUDE.md` section 2, item 5.
 - **TS-2** `[advisory]` ESLint with typescript-eslint `strictTypeChecked` and `stylisticTypeChecked`, exact version pinned, zero warnings allowed. Enable by hand `switch-exhaustiveness-check` and `consistent-type-imports` (they are in no preset).
-  Why: the strictest machine check replaces the code review the owner cannot do. Check: lint command in CI.
-- **TS-3** `[advisory]` No `any`, no non-null `!`, no `@ts-ignore` or `@ts-nocheck`. `@ts-expect-error` needs a description. `as` only in the boundary parse layer with a comment. `eslint-disable` needs a reason.
-  Why: each is a hole in the type system. Check: lint rules.
+  Why: the strictest machine check replaces the code review the owner cannot do. Check: `npm run lint` in CI; exact pins by `tools/checks/pinned-versions.ts`.
+- **TS-3** `[advisory]` No `any`, no non-null `!`, no `@ts-ignore` or `@ts-nocheck`. `@ts-expect-error` needs a description. `as` only in the boundary parse layer with a comment. No inline `eslint-disable` comment: an exception is a file-pattern block in `eslint.config.mjs` with a comment that says why (D-4).
+  Why: each is a hole in the type system. Check: lint rules; `linterOptions.noInlineConfig` in `eslint.config.mjs`.
 - **TS-4** `[advisory]` No `enum`: use string-literal unions or `as const` objects with the same values as the Postgres `CHECK`. Every `switch` over a union ends in `default: assertNever(x)`.
   Why: a new status breaks compilation where it must be handled. Check: `switch-exhaustiveness-check`; a test comparing TypeScript and database value lists.
 - **TS-5** `[advisory]` Every promise is awaited or explicitly handled.
@@ -206,9 +206,9 @@ Habits from older tutorials are wrong for the versions seen in research (TypeScr
 ## 7. Tests
 
 - **TST-1** `[fixed C4]` New behaviour ships with its tests in the same branch. A bug fix starts with a failing test. No test is deleted, skipped, weakened or focused with `.only`.
-  Why: tests are the owner's only safety net. Check: guard check; lint rules against focused and disabled tests.
+  Why: tests are the owner's only safety net. Check: `npm run guard`; lint rules `vitest/no-focused-tests` and `vitest/no-disabled-tests`.
 - **TST-2** `[fixed D]` Every outcome O1–O15 maps to at least one named test in `docs/OUTCOMES.md`. Those test names do not change without updating the file.
-  Why: the outcome list must stay provable. Check: script cross-referencing the file with test names.
+  Why: the outcome list must stay provable. Check: `tools/checks/outcomes.ts` (in `npm run check:repo`).
 - **TST-3** `[advisory]` One behaviour per test, named after the behaviour: "rejects a refund larger than the remaining quantity". Not "works" or "test 1".
   Why: a failing name tells the owner what broke. Check: review.
 - **TST-4** `[advisory]` Arrange, act, assert, with one act. No `if`, loops or `try` in a test body (parameterise instead). Every test asserts something.
@@ -222,7 +222,7 @@ Habits from older tutorials are wrong for the versions seen in research (TypeScr
 - **TST-8** `[fixed Step 2]` `packages/money` has 100% branch coverage and a mutation score of at least 85 (plan E9). Its property tests run with a fixed, recorded seed; every shrunk counterexample becomes a permanent example test.
   Why: Step 2 is not done without it. Check: coverage and mutation thresholds in CI.
 - **TST-9** `[fixed C4]` Golden files under `tests/golden/`: one JSON per case, stable key order, fixed ids and times inside. They are never regenerated automatically, and CI has no update flag.
-  Why: a golden change is a business decision for the owner. Check: guard check.
+  Why: a golden change is a business decision for the owner. Check: `npm run guard` (owner approvals: `tools/guard/approvals.json`, D-5).
 - **TST-10** `[advisory, serves O4, O6, O7]` Concurrency tests assert on final database state: document count, counter value, no duplicate number, intact chain. Not on timing.
   Why: timing assertions are flaky and prove nothing. Check: the 50-concurrent test.
 - **TST-11** `[advisory]` Test code follows the same lint rules as production code.
@@ -235,7 +235,7 @@ Habits from older tutorials are wrong for the versions seen in research (TypeScr
 - **CODE-1** `[advisory]` Dependencies point one way: route, then feature logic, then data access, then database functions. `packages/money` and `packages/contracts` import nothing from the app. UI never imports data access.
   Why: one direction keeps changes local. Check: import-boundary lint rule or test.
 - **CODE-2** `[advisory]` One job per function and per file, and the file name states the job. No `utils`, `helpers` or `common` files. Extract a helper only if it can be understood without reading its caller.
-  Why: small is good, fragments are not. Check: lint size and complexity thresholds chosen in Step 1 and recorded.
+  Why: small is good, fragments are not. Check: lint limits (D-4: complexity 10, depth 3, 4 parameters, 300 lines per file, 60 per function); `tools/checks/file-names.ts`.
 - **CODE-3** `[advisory]` Every exported function, Postgres function and migration has a short header: what it guarantees and why. Inline comments explain why and cite the rule or outcome (`// O6: counter lock first`). No commented-out code; no TODO without a reference.
   Why: the next reader is an agent with no memory. Check: lint on warning comments; review.
 - **CODE-4** `[advisory]` No dead or speculative code. An interface with one implementation is allowed only at a declared seam: `PaymentProvider`, `ZatcaProvider`, `ReceiptPrinter`, `Clock`, `IdGenerator`.

@@ -101,22 +101,24 @@ Full rulebook with reasons and checks: `docs/CODING_STANDARDS.md` (rule ids in b
 
 ## 7. Commands
 
-Fill these in during Step 1 and keep them current. Until then each one reads "confirm in Step 1".
+Run from the repository root unless a row says otherwise. Docker Desktop must be running for the database commands.
+Keep this table current when a command changes.
 
 | Purpose | Command |
 |---|---|
-| Install everything | confirm in Step 1 |
-| Run every check for the whole project | confirm in Step 1 |
-| Type-check | confirm in Step 1 |
-| Lint | confirm in Step 1 |
-| Unit tests, and one test file | confirm in Step 1 |
-| Database reset from zero, and database tests | confirm in Step 1 |
-| API integration tests | confirm in Step 1 |
-| End-to-end (Playwright) | confirm in Step 1 |
-| Signer checks (run in `services/zatca-signer/`) | confirm in Step 1 |
-| Android checks (run in `apps/android/`) | confirm in Step 1 |
-| Guard check | confirm in Step 1 |
-| Start the app locally | confirm in Step 1 |
+| Install everything | `npm ci`, then `npm run signer:install`, then `npx playwright install --only-shell chromium` (in `apps/web`) |
+| Run every check for the whole project | `npm run check` |
+| Type-check | `npm run typecheck` |
+| Lint | `npm run lint` (formatting: `npm run format:check`, fix with `npm run format`) |
+| Unit tests, and one test file | `npm run test:unit`; `npx vitest run <path to file>` |
+| Database reset from zero, and database tests | `npm run db:reset`; `npm run db:test` (starts the local database, resets it, runs pgTAP) |
+| API integration tests | none yet: the first one arrives with spike 3 in Step 1 |
+| End-to-end (Playwright) | `npm run test:e2e` |
+| Signer checks (run in `services/zatca-signer/`) | `composer check` (from the root: `npm run signer:check`) |
+| Android checks (run in `apps/android/`) | none yet: the Gradle project arrives with spike 4 in Step 1 |
+| Guard check | `npm run guard` (compares with `origin/main`; another base: `npm run guard -- --base <ref>`) |
+| Repository checks (secrets, env example, tsconfig, pins, outcomes map) | `npm run check:repo` |
+| Start the app locally | `npm run db:start`, then `npm run dev` (http://localhost:3000, health at `/api/health`) |
 
 ## 8. Stop and ask the owner when
 

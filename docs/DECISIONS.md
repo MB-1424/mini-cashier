@@ -1,0 +1,110 @@
+# Decisions
+
+Newest entry last. Format: plan C7. Record here: every departure from plan Part E, version
+choices, new dependencies (SEC-12), spike results and accepted risks.
+
+## D-1 — Toolchain and versions            (2026-11-25, step 1)
+Plan said:        Verify current stable versions in Step 1 (plan E1); research on 2026-11-23 saw
+                  TypeScript 6.0, Next.js 16 and Zod 4.
+Done instead:     Pinned exact versions (`.npmrc` `save-exact`, checked by `npm run check:repo`):
+                  Node 24 LTS, npm 11 workspaces; TypeScript 6.0.3; Next.js 16.4.6, React 19.3.1,
+                  Zod 4.6.7, server-only 0.0.1; ESLint 10.15.0, @eslint/js 10.0.1,
+                  typescript-eslint 8.74.0, @vitest/eslint-plugin 1.6.28, globals 17.14.0;
+                  Vitest 5.1.2; Playwright 1.65.1; Prettier 3.10.1; Supabase CLI 3.4.0
+                  (Postgres 17). Signer: PHP 8.4 (provisional, see D-6), PHPUnit 13.4.8,
+                  PHPStan 2.3.7 with strict-rules 2.1.2, PHP-CS-Fixer 3.95.32.
+                  CI actions pinned by commit: checkout v7.0.1, setup-node v7.1.0, setup-php 2.40.0.
+Why it is better: These are the current stable releases on the registries on 2026-11-25. All are
+                  actively maintained; licences are MIT, except TypeScript and Playwright
+                  (Apache-2.0) and PHPUnit (BSD-3-Clause). Nothing is paid.
+Future check:     maintenance: upgrades are visible one-line diffs; cost: none; security:
+                  `composer audit` runs in CI, an npm audit gate is still to be added (Step 6);
+                  lock-in: none; SoftPOS add-on: not affected.
+Verified by:      `npm view <package> version` and Packagist on 2026-11-25; the test
+                  "rejects the range ^5.1.2" in `tools/checks/pinned-versions.test.ts`.
+Rollback:         change the version in the manifest and reinstall.
+
+## D-2 — TypeScript 6.0, not 7.0            (2026-11-25, step 1)
+Plan said:        Use the current stable TypeScript.
+Done instead:     TypeScript 6.0.3, although 7.0.2 is the newest release.
+Why it is better: typescript-eslint 8.74.0 supports TypeScript `>=4.8.4 <6.1.0`. The type-aware
+                  lint rules (TS-2: `strictTypeChecked`, no floating promises, exhaustive
+                  switches) are the review the owner cannot do; they do not run on 7.0 yet.
+Future check:     maintenance: move to 7.x once typescript-eslint supports it; others: none.
+Verified by:      `npm view typescript-eslint peerDependencies`; `npm run lint` and
+                  `npm run typecheck` green on 6.0.3.
+Rollback:         not applicable (this is the conservative choice).
+
+## D-3 — npm workspaces as the package manager            (2026-11-25, step 1)
+Plan said:        Monorepo (plan E2); no package manager named.
+Done instead:     npm workspaces (`apps/web`, `packages/*`) with a committed `package-lock.json`.
+Why it is better: npm ships with Node, needs no extra install on the owner's machine, on CI or
+                  on Vercel, and one lockfile covers the repository.
+Future check:     maintenance: none extra; lock-in: low (a lockfile can be converted).
+Verified by:      `npm ci` in CI; https://docs.npmjs.com/cli/using-npm/workspaces
+Rollback:         replace the lockfile and the `workspaces` field.
+
+## D-4 — Lint: no inline disables, and size limits            (2026-11-25, step 1)
+Plan said:        TS-3: `eslint-disable` needs a reason. CODE-2: choose size and complexity
+                  thresholds in Step 1 and record them.
+Done instead:     Inline `eslint-disable` comments are switched off entirely
+                  (`linterOptions.noInlineConfig`). An exception is a file-pattern block in
+                  `eslint.config.mjs` with a comment. Thresholds: complexity 10, nesting depth 3,
+                  4 parameters, 300 lines per file, 60 lines per function (test `describe` blocks
+                  are exempt from the function limit). `Math.floor`, `ceil` and `trunc` are banned
+                  together with `Math.round` (MON-1). The React hooks and Next.js lint plugins are
+                  not installed yet: they matter when client components arrive (Step 4).
+Why it is better: Stricter than the rule, with no new dependency: every exception is in one file
+                  that can be audited. TS-3 in `docs/CODING_STANDARDS.md` is updated to match.
+Future check:     maintenance: a limit that proves wrong is changed here with a new entry.
+Verified by:      `npm run lint` (zero warnings allowed);
+                  https://eslint.org/docs/latest/use/configure/configuration-files
+Rollback:         remove `noInlineConfig` and add a comment-description plugin.
+
+## D-5 — The guard check and owner approvals            (2026-11-25, step 1)
+Plan said:        C4: a CI `guard` check fails when the number of tests drops, a test is skipped,
+                  a merged migration is edited, or a golden file changes.
+Done instead:     `tools/guard` compares the branch with `main` using git blob ids. It also fails
+                  when a test file is deleted or renamed. Three findings can be excused by an
+                  owner approval recorded in `tools/guard/approvals.json` (golden changed, test
+                  file deleted, suite got smaller); the entry names the date and the decision id
+                  and counts only in the branch that adds it. A skipped test and an edited
+                  migration can never be approved. Tests are counted from the source
+                  (Vitest, Playwright, pgTAP plans, PHPUnit, Kotlin).
+Why it is better: Without a recorded approval path, an owner-approved golden change could only
+                  be merged by switching the guard off. Each approval used is printed in the CI
+                  log and listed in the end-of-step report.
+Future check:     security: the approval file is written by the agent, so the owner's "تمام" on
+                  the report that lists it is the real control; branch protection would add a
+                  second lock (see PROGRESS, blockers).
+Verified by:      `tools/guard/evaluate.test.ts` (for example "fails when a test file is
+                  deleted, even if another file gains tests"), `tools/guard/suites.test.ts`.
+Rollback:         empty the approval list type in `tools/guard/approvals.ts`.
+
+## D-6 — Signer skeleton: single front controller, PHP 8.4 for now            (2026-11-25, step 1)
+Plan said:        Decide in spike 1: Slim 4 or a single front controller; PHP 8.5 is the
+                  conservative branch, 8.4 acceptable.
+Done instead:     A single front controller with framework-free handlers and no router library.
+                  `composer.json` pins `~8.4.0` provisionally: 8.4 is on this machine and has
+                  security support. The PHP branch is closed by the spike 1 decision, together
+                  with the ZATCA library.
+Why it is better: Three fixed routes need no dependency (SEC-12); handlers are plain classes, so
+                  adding a router later changes one file.
+Future check:     maintenance: PHP 8.4 security support ends 2028-12-31 (php.net); revisit in
+                  spike 1.
+Verified by:      `composer check` (4 tests); https://www.php.net/supported-versions.php
+Rollback:         `composer require slim/slim` and route to the same handlers.
+
+## D-7 — Local database image pinned to the one already on the machine            (2026-11-25, step 1)
+Plan said:        Tests run against the local Supabase database (TST-5).
+Done instead:     Supabase CLI 3.4.0 defaults to the image `supabase/postgres:17.12.0.002`
+                  (about 1.6 GB). The owner's machine already holds `17.11.0.018` and has little
+                  free disk, so the local stack is pinned to it through the untracked file
+                  `supabase/.temp/postgres-version` (and `gotrue-version` v2.197.0). CI uses the
+                  CLI default.
+Why it is better: No large download on the owner's machine. Accepted risk: a patch-level
+                  difference between local and CI Postgres 17; CI is the reference.
+Future check:     maintenance: after `supabase link` the CLI takes the hosted project's version;
+                  re-check this pin then.
+Verified by:      `npm run db:test` locally (19 tests) and the `database` job in CI.
+Rollback:         delete `supabase/.temp/postgres-version` and let the CLI pull its default.

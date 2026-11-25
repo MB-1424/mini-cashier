@@ -6,10 +6,13 @@ Tool and rule names marked † were not verified in research: confirm them again
 
 ## Commands (run from `services/zatca-signer/`)
 
-- All checks in one command (style, static analysis, tests, dependency audit; suggested name `composer check`): confirm in Step 1
-- One test: confirm in Step 1
-- Golden documents through ZATCA's validator: confirm in Step 1
-- Build and run the container locally: confirm in Step 1
+- Install: `composer install`
+- All checks in one command (validate, platform requirements, style, static analysis, tests, dependency audit): `composer check`
+- One test: `vendor/bin/phpunit --filter <test method name>`
+- Fix style: `vendor/bin/php-cs-fixer fix`
+- Run locally: `php -S 127.0.0.1:8099 -t public` (health at `/health`)
+- Golden documents through ZATCA's validator: confirm in Step 1 (spike 1)
+- Build and run the container locally: confirm in Step 3 (the container is built when the signer is deployed)
 
 ## Decide and record in Step 1 (spike 1)
 
