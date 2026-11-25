@@ -77,6 +77,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
         working-directory: apps/web
+      # /api/health checks the database, so the end-to-end tests need it running.
+      - run: npm run db:start
       - run: npm run test:e2e
 
   signer:

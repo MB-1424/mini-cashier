@@ -19,6 +19,10 @@ export default defineConfig({
     url: `http://127.0.0.1:${String(port)}/api/health`,
     reuseExistingServer: false,
     timeout: 180_000,
-    env: { APP_ENV: 'local' },
+    // The local Supabase database (`npm run db:start`); not a secret.
+    env: {
+      APP_ENV: 'local',
+      DATABASE_URL: 'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
+    },
   },
 });

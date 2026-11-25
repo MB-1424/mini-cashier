@@ -31,7 +31,7 @@
     "lint": "eslint --max-warnings 0 .",
     "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck -w apps/web",
     "test:unit": "vitest run --project unit",
-    "test:e2e": "npm run test:e2e -w apps/web",
+    "test:e2e": "supabase db start && npm run test:e2e -w apps/web",
     "dev": "npm run dev -w apps/web",
     "db:start": "supabase db start",
     "db:stop": "supabase stop",

@@ -18,7 +18,7 @@
     "@types/react-dom": "19.3.0"
   },
   "scripts": {
-    "dev": "APP_ENV=local next dev",
+    "dev": "APP_ENV=local DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",

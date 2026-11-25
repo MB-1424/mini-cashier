@@ -6,6 +6,8 @@ import { z } from 'zod';
 const envSchema = z.object({
   /** Which deployment this is. Staging builds are marked as tests everywhere (plan E7). */
   APP_ENV: z.enum(['local', 'staging', 'production']),
+  /** Secret. Postgres connection string of the server role (the pooler URL on hosted projects). */
+  DATABASE_URL: z.string().regex(/^postgres(?:ql)?:\/\/\S+$/),
   /** Set by the host at build time; shown by `/api/health` so a deploy can be identified. */
   VERCEL_GIT_COMMIT_SHA: z
     .string()
@@ -22,6 +24,7 @@ export type Env = Readonly<z.infer<typeof envSchema>>;
 export function parseEnv(source: Readonly<Record<string, string | undefined>>): Env {
   const result = envSchema.safeParse({
     APP_ENV: source.APP_ENV,
+    DATABASE_URL: source.DATABASE_URL,
     VERCEL_GIT_COMMIT_SHA: source.VERCEL_GIT_COMMIT_SHA,
   });
   if (!result.success) {
