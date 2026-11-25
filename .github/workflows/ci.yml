@@ -51,7 +51,7 @@ jobs:
       - run: npm run test:unit
 
   database:
-    name: database from zero and pgTAP tests
+    name: database from zero, pgTAP tests, integration tests
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -62,6 +62,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run db:test
+      - run: npm run test:int
 
   e2e:
     name: end-to-end tests (Playwright)

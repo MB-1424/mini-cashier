@@ -108,3 +108,40 @@ Future check:     maintenance: after `supabase link` the CLI takes the hosted pr
                   re-check this pin then.
 Verified by:      `npm run db:test` locally (19 tests) and the `database` job in CI.
 Rollback:         delete `supabase/.temp/postgres-version` and let the CLI pull its default.
+
+## D-8 — Spike 3: the issue pattern, and node-postgres as the database client            (2026-11-25, step 1)
+Plan said:        E4: one transaction locks the counter row, calls the signer, stores the document
+                  and advances the counter; spike 3 measures holding the lock across the signer
+                  call. DB-11: the issuing transaction sets a lock timeout and a statement timeout.
+Done instead:     The plan's pattern is kept; the spike confirms it. Details fixed for Step 2:
+                  (1) Database client: node-postgres `pg` 8.23.1 with `@types/pg` 8.23.1 (MIT,
+                  actively maintained), parameterised queries only, through Supabase's
+                  transaction pooler on the hosted projects.
+                  (2) Limits are set inside the transaction with `set_config(..., true)`:
+                  starting values lock_timeout 3 s, statement_timeout 5 s,
+                  idle_in_transaction_session_timeout 10 s; signer HTTP timeout 5 s; the pool
+                  wait gets its own limit.
+                  (3) `lock_timeout` (SQLSTATE 55P03) and `statement_timeout` (57014) while
+                  waiting for the counter are one retryable "busy" result that uses no number.
+Why it is better: Correct under 50 concurrent confirmations with a slow, failing signer: no gap,
+                  no duplicate, unbroken chain, counter equals document count, a failed issue
+                  uses no number. Measured: a lone issue costs about 6 ms of database time;
+                  with a 200 ms signer all 50 are issued, with 500 ms 21 of 50 are turned away
+                  as busy after 5 s (table in `spikes/3-issue-concurrency/README.md`).
+                  `pg` because Vercel's connection-pooling guide is written for it
+                  (`attachDatabasePool`), and Supabase's connection guide warns that postgres.js
+                  pipelines queries by default, which can misbehave in transaction mode.
+Future check:     maintenance: `pg` is the long-standing default client; cost: none; security:
+                  parameterised queries only (SEC-7); lock-in: the client sits behind the data
+                  access layer; SoftPOS add-on: not affected (payments are stored before issuing).
+                  Accepted risk: issuing is serial per store, one document per signer call.
+                  Still to verify on staging: a transaction stays pinned through the transaction
+                  pooler during the signer call.
+Verified by:      `spikes/3-issue-concurrency/issue-invoice.int.test.ts` (5 tests, for example
+                  "gives 50 concurrent confirmations a gapless, duplicate-free, unbroken chain when
+                  the slow signer fails for every fifth sale");
+                  https://www.postgresql.org/docs/17/runtime-config-client.html (lock_timeout);
+                  https://supabase.com/docs/guides/database/connecting-to-postgres;
+                  https://vercel.com/kb/guide/connection-pooling-with-functions
+Rollback:         reserve-then-finalise in two transactions would release the lock during signing
+                  but leaves a gap when signing fails, which outcome O6 forbids; not recommended.

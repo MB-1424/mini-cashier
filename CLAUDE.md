@@ -46,9 +46,10 @@ Update this block at the end of every work session and at every status change.
 - Current step: 1
 - Branch: `step-1-guardrails`
 - State: in progress
-- Next action: build the skeleton, the checks and CI (plan items 1–3 in `docs/PROGRESS.md`); owner answers pending (shop questions, branch protection, Android download, Supabase and Vercel linking)
+- Next action: spikes 1 and 2 (ZATCA validator), spike 4 (Sunmi hello receipt and the Android CI job), staging database and deploy; each waits for an owner answer listed in the newest `docs/PROGRESS.md` entry
+- Done so far: skeleton, all checks and CI with `guard`, spike 3 (D-8)
 - Last approved merge: none
-- Blockers: branch protection is not available for a private repository on the free GitHub plan (owner to choose: GitHub Pro, or CI `guard` only)
+- Blockers: owner answers (shop questions, branch protection choice, Android and ZATCA SDK downloads, Supabase and Vercel linking)
 
 ## 4. The six steps
 
@@ -112,7 +113,7 @@ Keep this table current when a command changes.
 | Lint | `npm run lint` (formatting: `npm run format:check`, fix with `npm run format`) |
 | Unit tests, and one test file | `npm run test:unit`; `npx vitest run <path to file>` |
 | Database reset from zero, and database tests | `npm run db:reset`; `npm run db:test` (starts the local database, resets it, runs pgTAP) |
-| API integration tests | none yet: the first one arrives with spike 3 in Step 1 |
+| Integration tests (local database) | `npm run test:int` (starts the local database; holds spike 3 so far, API route tests from Step 2) |
 | End-to-end (Playwright) | `npm run test:e2e` |
 | Signer checks (run in `services/zatca-signer/`) | `composer check` (from the root: `npm run signer:check`) |
 | Android checks (run in `apps/android/`) | none yet: the Gradle project arrives with spike 4 in Step 1 |

@@ -4,5 +4,5 @@
     "module": "nodenext",
     "moduleResolution": "nodenext"
   },
-  "include": ["tools/**/*.ts", "vitest.config.ts", "eslint.config.mjs"]
+  "include": ["tools/**/*.ts", "spikes/**/*.ts", "vitest.config.ts"]
 }

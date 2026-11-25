@@ -9,13 +9,14 @@ exists today and which named check is still to be built, and in which step.
 |---|---|---|
 | Unit (Vitest) | `npm run test:unit` | `apps/web/src/**/*.test.ts`, `tools/**/*.test.ts`, `packages/**/*.test.ts` |
 | Database (pgTAP) | `npm run db:test` | `supabase/tests/database/*.test.sql` |
+| Integration (Vitest, local database) | `npm run test:int` | `spikes/**/*.int.test.ts`, later `apps/web/src/**/*.int.test.ts` |
 | End-to-end (Playwright) | `npm run test:e2e` | `apps/web/e2e/*.spec.ts` |
 | Signer (PHPUnit) | `npm run signer:check` | `services/zatca-signer/tests/` |
 | Guard | `npm run guard` | `tools/guard/` |
 | Repository checks | `npm run check:repo` | `tools/checks/` |
 
-Not yet present: API integration tests against the local database (first one arrives with
-spike 3), Android tests (arrive with spike 4), the ZATCA validator job (spike 1).
+Not yet present: API route tests against the local database (Step 2; the integration suite so far
+holds spike 3), Android tests (arrive with spike 4), the ZATCA validator job (spike 1).
 
 ## Checks named in the standards: built or scheduled
 

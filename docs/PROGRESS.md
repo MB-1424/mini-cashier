@@ -22,6 +22,36 @@ Blockers:  <or "none">
 
 ## Log
 
+## 2026-11-25 — Step 1 — in progress (end of first session)
+Branch:    step-1-guardrails
+Done:      - Skeleton (plan E2), docs skeleton, `.env.example`, command tables in CLAUDE.md files.
+           - Checks with one real test per tool: TypeScript strict, ESLint (zero warnings), Vitest,
+             pgTAP on local Supabase, Playwright, PHP `composer check`, repository checks, `guard`.
+           - CI on GitHub Actions (guard, web, database, e2e, signer). Proofs: run 45621707175 turned
+             red on a deliberately failing test (removed in the next commit); `guard` rejected a
+             deleted test file locally (`npm run guard -- --base HEAD`: test-file-deleted and
+             test-count-dropped, exit code 1). On CI the guard compares with `main`, which has no
+             tests until this step is merged, so the CI proof of the deleted-test case is the unit
+             test "fails when a test file is deleted, even if another file gains tests".
+           - Spike 3 done: the plan's issue pattern holds under 50 concurrent confirmations (D-8).
+Evidence:  `npm run check` (all passed, 0 failed): guard passed; format passed; lint 0 problems;
+           typecheck passed; repository checks passed (96 files); unit 112 passed; pgTAP 19 passed;
+           integration 5 passed; end-to-end 3 passed; signer 4 passed, PHPStan 0 errors, audit clean.
+           CI: run 45621210088 green (first full run); the run for the last commit of this session
+           is named in the report to the owner.
+Outcomes:  none proven yet (all pending, see `docs/OUTCOMES.md`); guardrail tests for O2 and O13 listed there.
+Decisions: D-1 versions; D-2 TypeScript 6.0; D-3 npm workspaces; D-4 lint limits, no inline disables;
+           D-5 guard and owner approvals; D-6 signer front controller, PHP 8.4 provisional;
+           D-7 local database image pin; D-8 spike 3 issue pattern and node-postgres.
+Owner:     Needed: (1) shop answers (plan Part G); (2) branch protection choice: GitHub Pro, or CI
+           guard only as an accepted risk; (3) go-ahead for the Android toolchain download
+           (about 1.5–2 GB; free disk is about 8.7 GB); (4) go-ahead to download ZATCA's SDK
+           (validator) for spikes 1 and 2; (5) Supabase staging and Vercel linking.
+Next:      Spikes 1 and 2 (ZATCA libraries and VAT rule through the validator), spike 4 (hello
+           receipt APK and the Android CI job), staging database and deploy with a database check
+           in `/api/health`, verify the transaction pooler behaviour on staging (D-8).
+Blockers:  Owner answers above. Branch protection is not available on the free plan for a private repository.
+
 ## 2026-11-25 — Step 1 — in progress
 Branch:    step-1-guardrails
 Plan:      1. Skeleton (plan E2): workspaces, `apps/web` (Next.js, `/api/health`), `packages/money`, `packages/contracts`,

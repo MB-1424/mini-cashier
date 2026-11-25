@@ -7,5 +7,5 @@ README (question, method, result) and is closed by an entry in `docs/DECISIONS.m
 |---|---|---|
 | 1 | Which PHP ZATCA library signs documents that pass ZATCA's validator? | not started |
 | 2 | Does the VAT rule pass the validator on awkward baskets? | not started |
-| 3 | Does issuing hold up under 50 concurrent confirmations with a slow, failing signer? | not started |
+| 3 | Does issuing hold up under 50 concurrent confirmations with a slow, failing signer? | done: yes, see `3-issue-concurrency/README.md` and D-8 |
 | 4 | Does the Sunmi V2 Pro print Arabic text and a scannable QR? | not started |
