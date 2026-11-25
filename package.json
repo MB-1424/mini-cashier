@@ -25,7 +25,7 @@
     "zod": "4.6.7"
   },
   "scripts": {
-    "check": "npm run guard && npm run format:check && npm run lint && npm run typecheck && npm run check:repo && npm run test:unit && npm run db:test && npm run test:int && npm run test:e2e && npm run signer:check",
+    "check": "npm run guard && npm run format:check && npm run lint && npm run typecheck && npm run check:repo && npm run test:unit && npm run db:test && npm run test:int && npm run test:e2e && npm run signer:check && npm run android:check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint --max-warnings 0 .",
@@ -41,6 +41,7 @@
     "check:repo": "node tools/checks/main.ts",
     "signer:install": "composer --working-dir=services/zatca-signer install --no-interaction",
     "signer:check": "composer --working-dir=services/zatca-signer check",
-    "test:int": "supabase db start && vitest run --project integration"
+    "test:int": "supabase db start && vitest run --project integration",
+    "android:check": "cd spikes/4-hello-receipt && ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug"
   }
 }

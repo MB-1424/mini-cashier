@@ -9,7 +9,7 @@ const suitePaths: Readonly<Record<Suite, RegExp>> = {
   playwright: /\.spec\.ts$/,
   pgtap: /^supabase\/tests\/.+\.sql$/,
   phpunit: /^services\/zatca-signer\/tests\/.+Test\.php$/,
-  android: /^apps\/android\/.+\/src\/(?:test|androidTest)\/.+\.kt$/,
+  android: /^(?:apps\/android|spikes)\/.+\/src\/(?:test|androidTest)\/.+\.kt$/,
 };
 
 /** One match is one test, except pgTAP where the planned number is read from the file. */

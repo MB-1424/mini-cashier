@@ -24,8 +24,15 @@ android {
     lint {
         warningsAsErrors = true
         abortOnError = true
-        // A spike has no launcher icon and is never published.
-        disable += setOf("MissingApplicationIcon")
+        disable +=
+            setOf(
+                // A spike has no launcher icon and is never published.
+                "MissingApplicationIcon",
+                // Versions are pinned and raised on purpose; a new release upstream must not
+                // turn the build red by itself. The SDK level of the real app is set in Step 5.
+                "GradleDependency",
+                "OldTargetApi",
+            )
     }
 }
 

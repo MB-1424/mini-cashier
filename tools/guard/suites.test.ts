@@ -13,6 +13,7 @@ describe('suiteOf', () => {
     ['services/zatca-signer/tests/Health/HealthHandlerTest.php', 'phpunit'],
     ['apps/android/app/src/test/kotlin/ReceiptTest.kt', 'android'],
     ['apps/android/app/src/androidTest/kotlin/FlowTest.kt', 'android'],
+    ['spikes/4-hello-receipt/app/src/test/kotlin/QrMatrixTest.kt', 'android'],
   ])('classifies %s as %s', (filePath, suite) => {
     expect(suiteOf(filePath)).toBe(suite);
   });

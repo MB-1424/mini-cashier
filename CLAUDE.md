@@ -108,7 +108,7 @@ Keep this table current when a command changes.
 | Purpose | Command |
 |---|---|
 | Install everything | `npm ci`, then `npm run signer:install`, then `npx playwright install --only-shell chromium` (in `apps/web`) |
-| Run every check for the whole project | `npm run check` |
+| Run every check for the whole project | `npm run check` (on the owner's Mac: `JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run check`) |
 | Type-check | `npm run typecheck` |
 | Lint | `npm run lint` (formatting: `npm run format:check`, fix with `npm run format`) |
 | Unit tests, and one test file | `npm run test:unit`; `npx vitest run <path to file>` |
@@ -116,7 +116,7 @@ Keep this table current when a command changes.
 | Integration tests (local database) | `npm run test:int` (starts the local database; holds spike 3 so far, API route tests from Step 2) |
 | End-to-end (Playwright) | `npm run test:e2e` |
 | Signer checks (run in `services/zatca-signer/`) | `composer check` (from the root: `npm run signer:check`) |
-| Android checks (run in `apps/android/`) | none yet: the Gradle project arrives with spike 4 in Step 1 |
+| Android checks | `npm run android:check` (unit tests, Android Lint, debug build). The Gradle project lives in `spikes/4-hello-receipt/` until Step 5 builds `apps/android/`. Needs a JDK 17: on the owner's Mac prefix the command with `JAVA_HOME=/opt/homebrew/opt/openjdk@17` |
 | Guard check | `npm run guard` (compares with `origin/main`; another base: `npm run guard -- --base <ref>`) |
 | Repository checks (secrets, env example, tsconfig, pins, outcomes map) | `npm run check:repo` |
 | Start the app locally | `npm run db:start`, then `npm run dev` (http://localhost:3000, health at `/api/health`) |

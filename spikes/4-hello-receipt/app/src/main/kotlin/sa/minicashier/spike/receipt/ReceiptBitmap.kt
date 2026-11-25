@@ -98,8 +98,8 @@ fun drawSampleReceipt(): Bitmap {
         listOf(
             centred(SampleReceipt.SELLER_NAME, 36f, bold = true),
             centred("فاتورة ضريبية مبسطة", 26f),
-            centred("الرقم الضريبي: ${SampleReceipt.VAT_NUMBER}", 22f),
-            centred("التاريخ: ${SampleReceipt.ISSUED_AT}", 22f),
+            centred("الرقم الضريبي: ${leftToRight(SampleReceipt.VAT_NUMBER)}", 22f),
+            centred("التاريخ: ${leftToRight(SampleReceipt.ISSUED_AT)}", 22f),
             centred("--------------------------------", 22f),
         ) +
             SampleReceipt.lines.map { (name, amount) -> row(name, amount) } +
