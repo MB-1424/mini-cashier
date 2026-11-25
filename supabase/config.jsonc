@@ -9,7 +9,7 @@
     // DB-12: the `app` schema is never listed here. Clients cannot reach application tables.
     "schemas": ["public"],
     "extra_search_path": ["public", "extensions"],
-    "max_rows": 1000
+    "max_rows": 1000,
   },
   "db": {
     "port": 54322,
@@ -18,11 +18,11 @@
     "major_version": 17,
     "seed": {
       // TST-6: no test depends on a seed file.
-      "enabled": false
-    }
+      "enabled": false,
+    },
   },
   "realtime": { "enabled": false },
   "storage": { "enabled": false },
   "edge_runtime": { "enabled": false },
-  "analytics": { "enabled": false }
+  "analytics": { "enabled": false },
 }

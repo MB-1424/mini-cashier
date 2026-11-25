@@ -17,8 +17,8 @@ describe('parseEnv', () => {
   });
 
   it('never puts a rejected value in the error message', () => {
-    expect(() => parseEnv({ APP_ENV: 'sb_secret_should_not_appear' })).not.toThrow(
-      /sb_secret_should_not_appear/,
+    expect(() => parseEnv({ APP_ENV: 'value-that-must-stay-hidden' })).not.toThrow(
+      /value-that-must-stay-hidden/,
     );
   });
 });
