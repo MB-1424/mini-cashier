@@ -1,0 +1,28 @@
+{
+  // Local Supabase stack. Only the database is used so far (`supabase db start`).
+  // Options not listed here keep the CLI defaults.
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "mini-cashier",
+  "api": {
+    "enabled": true,
+    "port": 54321,
+    // DB-12: the `app` schema is never listed here. Clients cannot reach application tables.
+    "schemas": ["public"],
+    "extra_search_path": ["public", "extensions"],
+    "max_rows": 1000
+  },
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    // Same major version as the hosted staging and production projects.
+    "major_version": 17,
+    "seed": {
+      // TST-6: no test depends on a seed file.
+      "enabled": false
+    }
+  },
+  "realtime": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false }
+}

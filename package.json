@@ -31,6 +31,10 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck -w apps/web",
     "test:unit": "vitest run",
     "test:e2e": "npm run test:e2e -w apps/web",
-    "dev": "npm run dev -w apps/web"
+    "dev": "npm run dev -w apps/web",
+    "db:start": "supabase db start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase db reset && supabase test db"
   }
 }
