@@ -7,9 +7,9 @@ reasoning; `docs/DECISIONS.md` holds every departure from it.
 
 | Part | Folder | State after Step 1 |
 |---|---|---|
-| API and owner panel (Next.js) | `apps/web` | skeleton: `/api/health`, Arabic RTL layout, validated env module |
-| Cashier app (Kotlin) | `apps/android` | rules only; the "hello receipt" spike is pending |
-| ZATCA signer (PHP) | `services/zatca-signer` | skeleton: front controller and health handler |
+| API and owner panel (Next.js) | `apps/web` | skeleton: `/api/health` with a database check, Arabic RTL layout, validated env module, one `pg` pool |
+| Cashier app (Kotlin) | `apps/android` | rules and Step 1 decisions; the proven toolchain and receipt printing live in `spikes/4-hello-receipt` |
+| ZATCA signer (PHP) | `services/zatca-signer` | skeleton: front controller and health handler; library chosen (D-12) |
 | Money and VAT arithmetic | `packages/money` | built in Step 2 |
 | API contract (OpenAPI) | `packages/contracts` | built in Step 2 |
 | Database (Supabase Postgres) | `supabase` | private schema `app`, pgTAP guardrail tests |
@@ -28,4 +28,5 @@ reasoning; `docs/DECISIONS.md` holds every departure from it.
 
 Device or panel → `/api/v1` route (authenticate, parse, call one feature function) → data access
 → Postgres function → audit row in the same transaction. Issuing an invoice also calls the
-signer inside the issuing transaction (plan E4; the pattern is fixed by spike 3).
+signer inside the issuing transaction (plan E4; confirmed by spike 3, D-8). Amounts follow the
+one VAT rule (D-13).

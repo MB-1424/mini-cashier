@@ -108,6 +108,8 @@ Future check:     maintenance: after `supabase link` the CLI takes the hosted pr
                   re-check this pin then.
 Verified by:      `npm run db:test` locally (19 tests) and the `database` job in CI.
 Rollback:         delete `supabase/.temp/postgres-version` and let the CLI pull its default.
+Update 2026-11-25: `supabase link` rewrote the pin to the staging project's version (17.12.0.000);
+                  it was set back to 17.11.0.018 on the owner's Mac. Staging itself runs 17.12.
 
 ## D-8 — Spike 3: the issue pattern, and node-postgres as the database client            (2026-11-25, step 1)
 Plan said:        E4: one transaction locks the counter row, calls the signer, stores the document
@@ -136,7 +138,8 @@ Future check:     maintenance: `pg` is the long-standing default client; cost: n
                   access layer; SoftPOS add-on: not affected (payments are stored before issuing).
                   Accepted risk: issuing is serial per store, one document per signer call.
                   Still to verify on staging: a transaction stays pinned through the transaction
-                  pooler during the signer call.
+                  pooler during the signer call. Carried to Step 3, where the real signer call
+                  first runs against staging (the agent has no staging database password).
 Verified by:      `spikes/3-issue-concurrency/issue-invoice.int.test.ts` (5 tests, for example
                   "gives 50 concurrent confirmations a gapless, duplicate-free, unbroken chain when
                   the slow signer fails for every fifth sale");
@@ -272,3 +275,21 @@ Verified by:      `spikes/2-vat-rule/vat-rules.test.ts` (for example "gives net 
                   `line-net-base-quantity`.
 Rollback:         before approval: choose another candidate from the spike. After approval the
                   rule changes only with the owner's approval and new golden files.
+
+## D-14 — Temporary risk: hosted database connections are encrypted but not CA-verified            (2026-11-25, step 1)
+Plan said:        Nothing specific; SEC rules require that no secret or data is exposed.
+Done instead:     On staging and production the server connects to Postgres with TLS always on
+                  (`ssl` in `apps/web/src/server/database/pool-config.ts`), but the server
+                  certificate is not yet checked against Supabase's certificate authority
+                  (`rejectUnauthorized: false`). Local connections use no TLS.
+Why it is better: Not better than full verification; better than the default, which is no TLS at
+                  all when the connection string carries no `sslmode`. Full verification needs
+                  Supabase's CA certificate supplied through the environment and a test against
+                  the hosted database, which could not be run in Step 1 (the agent has no
+                  database password, by design).
+Future check:     security: must be closed in Step 2 before any real data is stored: pass the
+                  CA through a new env variable, set `rejectUnauthorized: true`, and switch on
+                  "Enforce SSL" in the Supabase project. Until then staging holds no data.
+Verified by:      `apps/web/src/server/database/pool-config.test.ts` ("always encrypts the staging
+                  connection"); https://node-postgres.com/features/ssl
+Rollback:         not applicable (a temporary state with a fixed end).

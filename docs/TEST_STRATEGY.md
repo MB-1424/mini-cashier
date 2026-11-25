@@ -17,7 +17,8 @@ exists today and which named check is still to be built, and in which step.
 | Repository checks | `npm run check:repo` | `tools/checks/` |
 
 Not yet present: API route tests against the local database (Step 2; the integration suite so far
-holds spike 3), the cashier app's own tests (Step 5), the ZATCA validator job (spike 1).
+holds spike 3 and the health check), the cashier app's own tests (Step 5), and the ZATCA validator
+job in CI (Step 3: it needs the newer SDK from ZATCA's developer portal, see D-12).
 
 ## Checks named in the standards: built or scheduled
 

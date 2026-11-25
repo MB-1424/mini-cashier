@@ -18,8 +18,17 @@ Local database image: see `docs/DECISIONS.md` D-7.
 | Name | Database | Hosting | State |
 |---|---|---|---|
 | local | Supabase CLI (Docker) | `npm run dev` | working |
-| staging | Supabase project `mini-cashier-staging` | Vercel | to be linked in Step 1 |
+| staging | Supabase project `mini-cashier-staging` (linked; migrations applied with `npx supabase db push --remote`) | Vercel project `mini-cashier`, root directory `apps/web`; variables `APP_ENV=staging`, `DATABASE_URL` (transaction pooler, port 6543) | database migrated on 2026-11-25; deploy checked by the owner at `/api/health` |
 | production | not created | not created | Step 6 |
+
+## Staging: apply migrations
+
+1. `npx supabase migration list --remote` shows what is applied on `mini-cashier-staging`.
+2. `npx supabase db push --remote --dry-run` shows what would be applied.
+3. `npx supabase db push --remote` applies it. The agent runs this only when the owner asked for it.
+
+After `supabase link`, the files under `supabase/.temp/` name the hosted image versions; on the
+owner's Mac `postgres-version` is set back to the local image (D-7).
 
 ## Procedures still to be written
 

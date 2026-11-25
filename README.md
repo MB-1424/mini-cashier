@@ -9,7 +9,8 @@ and owner panel, Supabase Postgres, and a PHP ZATCA signer.
 
 ## Quick start
 
-Needs Node 24, Docker Desktop, PHP 8.4 with Composer.
+Needs Node 24, Docker Desktop, PHP 8.4 with Composer, and a JDK 17 with the Android SDK for the
+Android check (`JAVA_HOME` must point to the JDK).
 
 ```
 npm ci

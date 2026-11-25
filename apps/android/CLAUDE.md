@@ -4,20 +4,31 @@ Kotlin and Jetpack Compose. Four screens: enrol, sign-in, sell, result/print (pl
 These rules are advisory unless marked [fixed]; the better-way rule in the root `CLAUDE.md` applies.
 Rule ids and tool names marked † were not verified in research: confirm them against the pinned versions.
 
-## Commands (run from `apps/android/`)
+## Commands
 
-- All checks (format, static analysis, Android Lint, unit tests): confirm in Step 1
-- One test class: confirm in Step 1
-- Receipt golden test: confirm in Step 1
-- Staging APK build and install: confirm in Step 1
+The app's Gradle project is created in Step 5. Until then the proven toolchain lives in `spikes/4-hello-receipt/` (Gradle 9.9.2 wrapper, AGP 9.5.2 with built-in Kotlin, JDK 17) and its commands are the model:
 
-## Decide and record before writing app code
+- All checks so far (unit tests, Android Lint with warnings as errors, debug build): `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` (from the repository root: `npm run android:check`)
+- One test class: `./gradlew :app:testDebugUnitTest --tests '<package>.<Class>'`
+- Install and start on the connected device: `adb install -r app/build/outputs/apk/debug/app-debug.apk`, then `adb shell am start -n <applicationId>/.MainActivity`
+- Format, static analysis, receipt golden test, staging APK: defined in Step 5 with the app project
+- On the owner's Mac the JDK is not on the PATH: prefix Gradle commands with `JAVA_HOME=/opt/homebrew/opt/openjdk@17`. `local.properties` (not committed) holds `sdk.dir`.
 
-- `minSdk`: the Sunmi V2 Pro runs Android 7.1 (API 25); the later SoftPOS SDK needs `minSdk 26`. Check Compose and AndroidX minimums.
+## Decided in Step 1 (`docs/DECISIONS.md` D-10, D-11)
+
+- `minSdk` 25 (the Sunmi V2 Pro is API 25). The later SoftPOS SDK needs 26 or higher and a newer device.
+- Printing: `com.sunmi:printerlibrary` behind `ReceiptPrinter`; the receipt is one 384-px bitmap drawn with Android's text layout.
+- Left-to-right values (dates, numbers with separators, ids) inside Arabic text are wrapped so that they are not reordered; the receipt golden image must contain such values.
+- The receipt shows the server's issue time as Riyadh local time in a readable format (owner note, 2026-11-25).
+- Screenshot and golden tool: Roborazzi on Robolectric native graphics. Prove it with AGP 9.5 and Arabic shaping before any app code; the fallback is a golden test on the device.
+- Android Lint: `GradleDependency`, `AndroidGradlePluginVersion` and `OldTargetApi` stay off (an upstream release must not turn CI red).
+
+## Still to decide before writing app code (Step 5)
+
 - Navigation: Navigation 3 or a hand-written `when` over a sealed `Screen` state (four linear screens).
 - Static analysis: Compose Rules through ktlint, or detekt. Compose Rules 0.5+ targets detekt 2.0 alpha builds.
-- Screenshot and golden tool: Google's standalone screenshot plugin is unmaintained and its replacement is experimental. Prefer a stable JVM tool.
 - Keystore behaviour on the V2 Pro vendor ROM (needed for rule 14).
+- The real `applicationId` (it never changes after the first release build).
 
 ## Rules
 
