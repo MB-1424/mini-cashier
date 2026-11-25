@@ -50,3 +50,5 @@ captures/
 
 # ZATCA's SDK (validator): downloaded by the owner from zatca.gov.sa, never committed.
 spikes/1-zatca-libraries/sdk/
+# Spike output: generated keys, sandbox credentials and signed XML. Never committed.
+spikes/1-zatca-libraries/out/

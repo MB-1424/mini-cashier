@@ -27,7 +27,9 @@ adb shell am start -n sa.minicashier.spike.receipt/.MainActivity --ez print true
   rows put the name at the reading start and the amount at the end.
 - The printer service accepted the bitmap and reported success (`print result: Printed`,
   2026-11-25 18:55 device time).
-- **Owner check, still open:** the owner looks at the paper and scans the printed QR with his phone.
+- **Owner check, done on 2026-11-25:** the owner scanned the printed QR with his phone and it
+  returned the encoded text; the Arabic on paper is clear, joined and right-to-left, and the
+  totals are correct.
 
 **Findings that shape Step 5**
 
@@ -46,5 +48,7 @@ adb shell am start -n sa.minicashier.spike.receipt/.MainActivity --ez print true
    switched off: they fail the build when a new version appears upstream. This happened during
    the spike: AGP 9.5.3 was released and turned CI red on an unchanged build (run 45651136676).
 6. Not measured yet: confirm-to-print time (target under 3 seconds, plan Step 5).
+7. Owner note for Step 5: the real receipt shows the issue time as Riyadh local time in a
+   readable format, not as ISO UTC. The time itself still comes from the server.
 
-Closed by `docs/DECISIONS.md` D-10 once the owner has scanned the QR.
+Closed by `docs/DECISIONS.md` D-10.

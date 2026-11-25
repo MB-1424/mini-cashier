@@ -28,7 +28,12 @@ export default defineConfig({
           name: 'unit',
           environment: 'node',
           sequence: { shuffle: true }, // TST-6: no test depends on order
-          include: ['tools/**/*.test.ts', 'apps/web/src/**/*.test.ts', 'packages/**/*.test.ts'],
+          include: [
+            'tools/**/*.test.ts',
+            'apps/web/src/**/*.test.ts',
+            'packages/**/*.test.ts',
+            'spikes/**/*.test.ts',
+          ],
           exclude: integrationTests,
         },
       },

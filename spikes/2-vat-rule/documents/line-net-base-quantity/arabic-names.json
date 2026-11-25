@@ -1,0 +1,62 @@
+{
+  "kind": "invoice",
+  "number": "SPIKE-0013",
+  "uuid": "00000000-0000-4000-8000-000000000013",
+  "issueDate": "2026-11-25",
+  "issueTime": "16:00:00",
+  "counter": 13,
+  "previousHash": "NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==",
+  "refersTo": null,
+  "reason": null,
+  "seller": {
+    "name": "Sample Shop",
+    "vatNumber": "399999999900003",
+    "commercialRegistration": "1010010000",
+    "street": "Prince Sultan Street",
+    "buildingNumber": "2322",
+    "additionalNumber": "2323",
+    "district": "Al Murabba",
+    "city": "Riyadh",
+    "postalCode": "23333",
+    "country": "SA"
+  },
+  "lines": [
+    {
+      "id": 1,
+      "name": "قهوة عربية",
+      "quantity": "2",
+      "price": "40.00",
+      "baseQuantity": "2",
+      "net": "40.00",
+      "vat": "6.00",
+      "withVat": "46.00"
+    },
+    {
+      "id": 2,
+      "name": "شاي بالنعناع",
+      "quantity": "3",
+      "price": "30.00",
+      "baseQuantity": "3",
+      "net": "30.00",
+      "vat": "4.50",
+      "withVat": "34.50"
+    },
+    {
+      "id": 3,
+      "name": "ماء",
+      "quantity": "5",
+      "price": "30.00",
+      "baseQuantity": "5",
+      "net": "30.00",
+      "vat": "4.50",
+      "withVat": "34.50"
+    }
+  ],
+  "totals": {
+    "net": "100.00",
+    "vat": "15.00",
+    "inclusive": "115.00",
+    "rounding": "0.00",
+    "payable": "115.00"
+  }
+}

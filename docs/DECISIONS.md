@@ -181,7 +181,9 @@ Why it is better: Confirms the plan. Two findings for Step 5: left-to-right valu
                   `java.util.Base64` does not exist on API 25, and the device does not need it.
 Future check:     maintenance: the Sunmi library is the vendor's own; lock-in: it sits behind
                   `ReceiptPrinter`; SoftPOS add-on: not affected.
-                  Open: the owner scans the printed QR; print time is not measured yet.
+                  The owner scanned the printed QR and approved the print on 2026-11-25.
+                  Open: print time is not measured yet. Step 5 shows the issue time as Riyadh
+                  local time in a readable format (owner note).
 Verified by:      `spikes/4-hello-receipt` (4 unit tests, for example "the QR drawn for the sample
                   payload reads back as the same text"); logcat `print result: Printed`;
                   https://developer.android.com/build/releases/gradle-plugin
@@ -210,3 +212,63 @@ Verified by:      documentation only, read on 2026-11-25:
                   https://github.com/takahirom/roborazzi, https://github.com/cashapp/paparazzi,
                   https://github.com/robolectric/robolectric/releases
 Rollback:         choose the on-device golden test instead; no app code depends on the tool yet.
+
+## D-12 — Spike 1: ZATCA library khaledhajsalem/zatca-php, on PHP 8.4            (2026-11-25, step 1)
+Plan said:        E1: default `sevaske/php-zatca-xml`, runner-up `khaledhajsalem/zatca-php`; choose in
+                  spike 1 by signing golden invoices and credit notes with both and running them
+                  through ZATCA's validator and developer portal.
+Done instead:     `khaledhajsalem/zatca-php`, pinned to 1.2.1, used only through its lower-level
+                  classes (`ZatcaInvoice::generateXml`, `InvoiceSigner::signInvoice`, the API
+                  client); its `calculateTotals()` and `ZatcaManager` are never used.
+                  PHP branch 8.4 (security support to the end of 2028), as already pinned.
+                  The signer stays a single front controller (D-6).
+Why it is better: With the chosen VAT rule (D-13), all 7 of its documents pass ZATCA's sandbox
+                  compliance check with zero errors and zero warnings. `sevaske` 3.5.0 gets the
+                  warning `invoiceTotal_QRCODE_INVALID` on every document that carries a payable
+                  rounding amount: it has no input for that amount and its QR code holds the total
+                  before rounding. Its 4.0.0 release candidate has the same gap. Outcome O14
+                  needs zero warnings.
+Future check:     maintenance: a small project (one maintainer, about 440 installs a month):
+                  pinned exactly, upgraded only with the golden suite green, kept behind
+                  `ZatcaProvider` with a paid API provider as fallback (plan E1);
+                  security: `composer audit` clean on 2026-11-25; the package ships a public
+                  sandbox test key under `vendor/`, which is never deployed with a real key;
+                  amounts are PHP floats inside the library: the signer formats from integer
+                  halalas and a test compares every printed amount with the input;
+                  lock-in: low, the signer has three calls.
+                  Accepted risk: ZATCA's SDK from zatca.gov.sa (`zatca-envoice-sdk-203`) is out
+                  of date and rejects every document, including those the sandbox passes; the
+                  sandbox is the reference until the newer SDK from the developer portal is in
+                  CI (Step 3, owner downloads it).
+Verified by:      `spikes/1-zatca-libraries/results/khaledhajsalem.tsv` and `sevaske.tsv`
+                  (42 signed documents, 2026-11-25); ZATCA developer-portal sandbox
+                  `/compliance/invoices`; https://www.php.net/supported-versions.php
+Rollback:         implement the same three calls with another library or a paid API provider
+                  behind `ZatcaProvider`; the golden documents decide.
+
+## D-13 — Spike 2: the VAT rule            (2026-11-25, step 1; owner approval pending)
+Plan said:        E3 (default): line net = round-half-up(line gross × 100 / 115); net total = sum
+                  of line nets; VAT = round-half-up(net total × 15%); total = net + VAT; any
+                  1–2 halala gap to the shelf total goes to the payable rounding amount.
+Done instead:     The plan's rule, unchanged in its amounts, with two points fixed by the spike:
+                  (1) each line also carries line VAT = round-half-up(line net × 15%) and
+                  line amount with VAT = line net + line VAT;
+                  (2) in the XML the item price is the line net for the line's quantity
+                  (price base quantity = quantity), so quantity × price equals the line net.
+                  The amount due is always the shelf total; the payable rounding amount is the
+                  difference and may be positive or negative. Full text:
+                  `spikes/2-vat-rule/README.md`.
+Why it is better: All 7 documents (3 × 50.00, 13 × 100.00, ten lines, 1 × 1.00, 100 × 0.95,
+                  Arabic names, a credit note) pass ZATCA's sandbox with zero errors and zero
+                  warnings. Stating a rounded unit price instead draws the warning
+                  `BR-KSA-EN16931-11`. Rounding one unit first and multiplying also passes, but
+                  its gap grows with the quantity (45 halalas on 100 × 0.95).
+Future check:     Fixed once the owner approves it (CLAUDE.md section 2, item 11); the shop's
+                  accountant signs the golden totals in Step 2. Step 2 proves the bound of the
+                  rounding amount with a property test. SoftPOS add-on: not affected.
+Verified by:      `spikes/2-vat-rule/vat-rules.test.ts` (for example "gives net 130.43, VAT 19.56,
+                  total 149.99 and a rounding of one halala");
+                  `spikes/1-zatca-libraries/results/khaledhajsalem.tsv`, rule
+                  `line-net-base-quantity`.
+Rollback:         before approval: choose another candidate from the spike. After approval the
+                  rule changes only with the owner's approval and new golden files.
