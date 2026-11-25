@@ -22,4 +22,31 @@ Blockers:  <or "none">
 
 ## Log
 
-<!-- First entry goes here when Step 1 starts. -->
+## 2026-11-25 — Step 1 — in progress
+Branch:    step-1-guardrails
+Plan:      1. Skeleton (plan E2): workspaces, `apps/web` (Next.js, `/api/health`), `packages/money`, `packages/contracts`,
+              `supabase/`, `tests/golden/`, `spikes/`, docs skeleton (DECISIONS, OUTCOMES, ARCHITECTURE, RUNBOOK,
+              TEST_STRATEGY, CHANGELOG), `.env.example`. Verify current stable versions and record them as D-1.
+           2. Checks, one real passing test per tool: type-check, ESLint (strict, zero warnings), Vitest, pgTAP on local
+              Supabase, Playwright, PHP (`composer check`), Android (Gradle), the small custom checks named in
+              CODING_STANDARDS, and `guard`. Fill in the Commands sections (root and per-folder CLAUDE.md).
+           3. CI on GitHub Actions with every check plus `guard`; prove that a deliberately failing test turns it red
+              and that `guard` blocks a deleted test. Branch protection: not available on this plan (see Blockers).
+           4. Staging: link the Supabase staging project, deploy to Vercel, `/api/health` reachable.
+           5. Spikes, each closed by a DECISIONS entry: (1) both PHP ZATCA libraries through the validator, choose one;
+              (2) awkward baskets through the validator, fix the VAT rule (owner approves); (3) 50 concurrent
+              confirmations with a slow, failing fake signer, fix the issue pattern; (4) "hello receipt" APK on the
+              Sunmi V2 Pro, Arabic text plus QR.
+           6. Self-review against CLAUDE.md sections 2 and 6, update docs, end-of-step report, stop.
+Done:      - Read CLAUDE.md, the plan, CODING_STANDARDS and both per-folder CLAUDE.md files.
+           - Checked the machine: Node 24.22, npm 11.19, pnpm 10.17, Docker 29.9 (Supabase images already present,
+             Postgres 17.11), PHP 8.4.27, Composer 2.10, OpenJDK 17 (not on PATH), adb sees V222205B03254
+             (V2_PRO, Android 7.1.2, API 25, armeabi-v7a). No Android platform or build-tools installed yet.
+           - Created the branch and set the status to in progress.
+Evidence:  none yet (no checks exist)
+Outcomes:  none touched
+Decisions: none yet
+Owner:     Answers needed: the "Before Step 1" shop questions (plan Part G); GitHub branch protection choice;
+           go-ahead for the Android toolchain download (above 1 GB); Supabase and Vercel linking when reached.
+Next:      Build the skeleton and the checks (items 1–3), which need nothing from the owner.
+Blockers:  Branch protection and rulesets return "Upgrade to GitHub Pro" for this private repository on the free plan.

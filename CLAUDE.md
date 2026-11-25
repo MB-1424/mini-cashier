@@ -43,12 +43,12 @@ Changing any item here needs the owner's approval first. Enforcement is CI (`gua
 
 Update this block at the end of every work session and at every status change.
 
-- Current step: 1 (not started)
-- Branch: none yet
-- State: todo
-- Next action: confirm with the owner that the "Before Step 1" tasks in plan Part G are done, then start Step 1
+- Current step: 1
+- Branch: `step-1-guardrails`
+- State: in progress
+- Next action: build the skeleton, the checks and CI (plan items 1–3 in `docs/PROGRESS.md`); owner answers pending (shop questions, branch protection, Android download, Supabase and Vercel linking)
 - Last approved merge: none
-- Blockers: none recorded
+- Blockers: branch protection is not available for a private repository on the free GitHub plan (owner to choose: GitHub Pro, or CI `guard` only)
 
 ## 4. The six steps
 
@@ -56,7 +56,7 @@ Status values: `todo`, `in progress`, `awaiting approval`, `merged`. "Build" and
 
 | Step | Goal | Status | Detail |
 |---|---|---|---|
-| 1 | Guardrails and proofs: a wired project where unverified work cannot pass, plus four spikes | todo | Part F, Step 1 |
+| 1 | Guardrails and proofs: a wired project where unverified work cannot pass, plus four spikes | in progress | Part F, Step 1 |
 | 2 | Money core, database and sale API with a faked signer | todo | Part F, Step 2 |
 | 3 | ZATCA: sign, QR, report exactly once, credit notes | todo | Part F, Step 3 |
 | 4 | Plain owner web panel | todo | Part F, Step 4 |
