@@ -45,11 +45,12 @@ Update this block at the end of every work session and at every status change.
 
 - Current step: 1
 - Branch: `step-1-guardrails`
-- State: awaiting approval
-- Next action: wait for the owner's "تمام" or "go"; then re-run every check, record the merge, merge into `main`, confirm `main` is green and delete the branch. Do not start Step 2 before that
-- Done: skeleton, all checks and CI with `guard` (6 jobs), four spikes with decisions (D-8, D-10, D-12, D-13), staging database migrated, health check with database
+- State: awaiting approval (second report: the owner rejected the first because the Vercel preview build failed; fixed, with the CI job `host-build` as the new guard)
+- Next action: the owner checks the Vercel preview and `/api/health`, then replies "تمام" or reports what failed. On "تمام": re-run every check, record the merge, merge into `main`, confirm `main` is green and delete the branch. Do not start Step 2 before that
+- Done: skeleton, all checks and CI with `guard` (7 jobs), four spikes with decisions (D-8, D-10, D-12, D-13), staging database migrated, health check with database
 - Last approved merge: none
-- Open owner items: approve the VAT rule (D-13); confirm the Vercel preview at `/api/health`; shop answers (plan Part G)
+- Owner decisions on 2026-11-25: VAT rule D-13 approved (now fixed); on the production database the agent never confirms a migration itself
+- Open owner items: Vercel preview check; shop answers (plan Part G)
 - Blockers: none
 
 ## 4. The six steps
@@ -120,6 +121,7 @@ Keep this table current when a command changes.
 | Android checks | `npm run android:check` (unit tests, Android Lint, debug build). The Gradle project lives in `spikes/4-hello-receipt/` until Step 5 builds `apps/android/`. Needs a JDK 17: on the owner's Mac prefix the command with `JAVA_HOME=/opt/homebrew/opt/openjdk@17` |
 | Guard check | `npm run guard` (compares with `origin/main`; another base: `npm run guard -- --base <ref>`) |
 | Repository checks (secrets, env example, tsconfig, pins, outcomes map) | `npm run check:repo` |
+| Web build as the host does it (CI job `host-build`; not part of `npm run check`) | in a clean clone, inside `apps/web`: `CI=1 npm install`, then `CI=1 npm run build`. Anything the web build needs must be declared in `apps/web/package.json` |
 | Start the app locally | `npm run db:start`, then `npm run dev` (http://localhost:3000, health at `/api/health`) |
 
 ## 8. Stop and ask the owner when

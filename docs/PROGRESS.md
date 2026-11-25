@@ -22,6 +22,32 @@ Blockers:  <or "none">
 
 ## Log
 
+## 2026-11-25 — Step 1 — awaiting approval (after the owner's rejection of the first report)
+Branch:    step-1-guardrails
+Done:      - Owner's finding: the Vercel preview build of 6c4993b failed ("install typescript")
+             while CI was green. The first report said the deploy was not verified by the agent;
+             the step was not complete.
+           - Root cause, reproduced from a clean clone ("added 48 packages", same error): with
+             Root Directory `apps/web` Vercel runs `npm install` inside the workspace, which
+             installs only what `apps/web/package.json` declares. `typescript`, `@types/node`
+             and `vitest` (the build type-checks the test files) were declared only at the root.
+             CI installed from the root, so it never saw the gap.
+           - Failing check first: CI job `host-build` (clean checkout, `npm install` and
+             `npm run build` inside `apps/web`, no cache, no environment variable) failed on
+             1021f8d with the same message (run 45662124401).
+           - Fix: the three packages are declared in `apps/web/package.json` at the same exact
+             versions (1ab9158). No Vercel project setting needs to change.
+           - Owner decisions recorded: VAT rule D-13 approved as written; on the production
+             database the agent never confirms a migration itself (RUNBOOK).
+Evidence:  clean clone, inside `apps/web`: `CI=1 npm install` then `CI=1 npm run build` passed;
+           `JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run check` and the CI run for the final
+           commit: results in the report to the owner.
+Outcomes:  none touched.
+Decisions: D-13 approved by the owner (2026-11-25). No new decision.
+Owner:     Checks the Vercel preview of the final commit and `/api/health`, then "تمام" or a report.
+Next:      Wait for the owner. No merge before "تمام".
+Blockers:  none.
+
 ## 2026-11-25 — Step 1 — awaiting approval
 Branch:    step-1-guardrails
 Done:      - Spike 4 closed: the owner scanned the printed QR and approved the print (D-10).

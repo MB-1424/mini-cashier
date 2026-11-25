@@ -14,6 +14,7 @@ exists today and which named check is still to be built, and in which step.
 | Android (JUnit, Android Lint) | `npm run android:check` | `spikes/4-hello-receipt/app/src/test/` until Step 5 |
 | Signer (PHPUnit) | `npm run signer:check` | `services/zatca-signer/tests/` |
 | Guard | `npm run guard` | `tools/guard/` |
+| Host build (CI job `host-build`) | in a clean clone: `npm install` then `npm run build` inside `apps/web` | `.github/workflows/ci.yml` |
 | Repository checks | `npm run check:repo` | `tools/checks/` |
 
 Not yet present: API route tests against the local database (Step 2; the integration suite so far

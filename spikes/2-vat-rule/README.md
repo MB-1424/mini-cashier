@@ -4,7 +4,7 @@
 Which way of splitting that total into net and VAT does ZATCA accept without a warning?
 
 **Answer: the plan's rule (E3), with the item price stated for the line's quantity.**
-Proposed to the owner as the one VAT rule; recorded in `docs/DECISIONS.md` D-13.
+Approved by the owner on 2026-11-25 as the one VAT rule; recorded in `docs/DECISIONS.md` D-13.
 
 ## The rule
 

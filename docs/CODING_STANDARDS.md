@@ -33,7 +33,7 @@ Habits from older tutorials are wrong for the versions seen in research (TypeScr
 - **MON-2** `[fixed O2, O3]` TypeScript money arithmetic exists only in `packages/money`. The package is pure: no I/O, no clock, no randomness, no import from the app.
   Why: a rule written once cannot disagree with itself.
   Check: lint rule flagging `+ - * /` on amount identifiers outside the package; test that the package has no imports from outside itself.
-- **MON-3** `[fixed O3]` One VAT rule: the one approved in Step 1 (default: plan E3). Round only where the rule says; each rounding point has a comment citing the rule. No extra rounding "to be safe".
+- **MON-3** `[fixed O3]` One VAT rule: decision D-13, approved by the owner on 2026-11-25 (the plan's E3 rule with the item price stated for the line's quantity; full text in `spikes/2-vat-rule/README.md`). Round only where the rule says; each rounding point has a comment citing the rule. No extra rounding "to be safe".
   Why: every document must reconcile and pass ZATCA's validator.
   Check: golden files; property tests; validator run (O14).
 - **MON-4** `[advisory, serves O3]` One named rounding function does all rounding (half-up integer division; an explicit, tested rule for negative values). `bigint` division truncates toward zero, so half-up is written out.

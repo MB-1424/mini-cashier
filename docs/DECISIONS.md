@@ -249,7 +249,7 @@ Verified by:      `spikes/1-zatca-libraries/results/khaledhajsalem.tsv` and `sev
 Rollback:         implement the same three calls with another library or a paid API provider
                   behind `ZatcaProvider`; the golden documents decide.
 
-## D-13 — Spike 2: the VAT rule            (2026-11-25, step 1; owner approval pending)
+## D-13 — Spike 2: the VAT rule            (2026-11-25, step 1; approved by the owner on 2026-11-25)
 Plan said:        E3 (default): line net = round-half-up(line gross × 100 / 115); net total = sum
                   of line nets; VAT = round-half-up(net total × 15%); total = net + VAT; any
                   1–2 halala gap to the shelf total goes to the payable rounding amount.
@@ -266,15 +266,15 @@ Why it is better: All 7 documents (3 × 50.00, 13 × 100.00, ten lines, 1 × 1.0
                   warnings. Stating a rounded unit price instead draws the warning
                   `BR-KSA-EN16931-11`. Rounding one unit first and multiplying also passes, but
                   its gap grows with the quantity (45 halalas on 100 × 0.95).
-Future check:     Fixed once the owner approves it (CLAUDE.md section 2, item 11); the shop's
-                  accountant signs the golden totals in Step 2. Step 2 proves the bound of the
+Future check:     The owner approved the rule as written on 2026-11-25, so it is now fixed
+                  (CLAUDE.md section 2, item 11). The shop's accountant signs the reference
+                  figures in Step 2. Step 2 proves the bound of the
                   rounding amount with a property test. SoftPOS add-on: not affected.
 Verified by:      `spikes/2-vat-rule/vat-rules.test.ts` (for example "gives net 130.43, VAT 19.56,
                   total 149.99 and a rounding of one halala");
                   `spikes/1-zatca-libraries/results/khaledhajsalem.tsv`, rule
                   `line-net-base-quantity`.
-Rollback:         before approval: choose another candidate from the spike. After approval the
-                  rule changes only with the owner's approval and new golden files.
+Rollback:         the rule changes only with the owner's approval and new golden files.
 
 ## D-14 — Temporary risk: hosted database connections are encrypted but not CA-verified            (2026-11-25, step 1)
 Plan said:        Nothing specific; SEC rules require that no secret or data is exposed.

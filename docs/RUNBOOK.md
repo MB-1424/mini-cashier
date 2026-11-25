@@ -27,8 +27,29 @@ Local database image: see `docs/DECISIONS.md` D-7.
 2. `npx supabase db push --remote --dry-run` shows what would be applied.
 3. `npx supabase db push --remote` applies it. The agent runs this only when the owner asked for it.
 
+Owner rule (2026-11-25): on staging the agent may confirm a migration itself when the owner asked
+for the work. **On the production database the agent never confirms a migration itself**: it
+shows the dry run, stops, and waits for the owner's explicit approval.
+
 After `supabase link`, the files under `supabase/.temp/` name the hosted image versions; on the
 owner's Mac `postgres-version` is set back to the local image (D-7).
+
+## Hosting (Vercel)
+
+Project `mini-cashier`, Root Directory `apps/web`. With that setting Vercel runs `npm install` and
+`npm run build` inside `apps/web`, and `npm install` there installs only what
+`apps/web/package.json` declares. Everything the web build needs is therefore declared in that
+file, not only at the repository root. The CI job `host-build` repeats the two commands on a clean
+checkout. To repeat them by hand: clone the repository into an empty folder, then in `apps/web`
+run `CI=1 npm install` and `CI=1 npm run build`.
+
+The Node version comes from `engines.node` in `apps/web/package.json` (24.x); Vercel prints a
+notice that this overrides the project setting, which is expected.
+
+If `/api/health` answers `database: unreachable` on a deployment: check that `DATABASE_URL` is set
+for that environment (Preview as well as Production), that it is the transaction pooler URL
+(port 6543), that a password with special characters is URL-encoded, and that the URL carries no
+`sslmode` parameter (the server sets TLS itself, D-14).
 
 ## Procedures still to be written
 
