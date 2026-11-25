@@ -1,0 +1,40 @@
+{
+    "name": "mini-cashier/zatca-signer",
+    "description": "Stateless ZATCA signer service: onboard, sign, report.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "~8.4.0",
+        "ext-json": "*"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "3.95.32",
+        "phpstan/phpstan": "2.3.7",
+        "phpstan/phpstan-strict-rules": "2.1.2",
+        "phpunit/phpunit": "13.4.8"
+    },
+    "autoload": {
+        "psr-4": {
+            "MiniCashier\\Signer\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MiniCashier\\Signer\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "check": [
+            "@composer validate --strict",
+            "@composer check-platform-reqs",
+            "php-cs-fixer check --diff",
+            "phpstan analyse --no-progress",
+            "phpunit",
+            "@composer audit"
+        ],
+        "test": "phpunit"
+    }
+}

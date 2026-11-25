@@ -38,6 +38,8 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase db reset && supabase test db",
     "guard": "node tools/guard/main.ts",
-    "check:repo": "node tools/checks/main.ts"
+    "check:repo": "node tools/checks/main.ts",
+    "signer:install": "composer --working-dir=services/zatca-signer install --no-interaction",
+    "signer:check": "composer --working-dir=services/zatca-signer check"
   }
 }
