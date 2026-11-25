@@ -45,11 +45,12 @@ Update this block at the end of every work session and at every status change.
 
 - Current step: 1
 - Branch: `step-1-guardrails`
-- State: in progress
-- Next action: spikes 1 and 2 with ZATCA's validator, then staging database and deploy; each waits for an owner action listed in the newest `docs/PROGRESS.md` entry
-- Done so far: skeleton, all checks and CI with `guard` (6 jobs), spike 3 (D-8), spike 4 printed on the device (D-10; owner QR scan open), health check with database, spike 1 groundwork
+- State: awaiting approval
+- Next action: wait for the owner's "تمام" or "go"; then re-run every check, record the merge, merge into `main`, confirm `main` is green and delete the branch. Do not start Step 2 before that
+- Done: skeleton, all checks and CI with `guard` (6 jobs), four spikes with decisions (D-8, D-10, D-12, D-13), staging database migrated, health check with database
 - Last approved merge: none
-- Blockers: owner actions (QR scan, ZATCA SDK terms, sandbox API go-ahead, Supabase and Vercel linking); shop answers come later
+- Open owner items: approve the VAT rule (D-13); confirm the Vercel preview at `/api/health`; shop answers (plan Part G)
+- Blockers: none
 
 ## 4. The six steps
 
@@ -57,7 +58,7 @@ Status values: `todo`, `in progress`, `awaiting approval`, `merged`. "Build" and
 
 | Step | Goal | Status | Detail |
 |---|---|---|---|
-| 1 | Guardrails and proofs: a wired project where unverified work cannot pass, plus four spikes | in progress | Part F, Step 1 |
+| 1 | Guardrails and proofs: a wired project where unverified work cannot pass, plus four spikes | awaiting approval | Part F, Step 1 |
 | 2 | Money core, database and sale API with a faked signer | todo | Part F, Step 2 |
 | 3 | ZATCA: sign, QR, report exactly once, credit notes | todo | Part F, Step 3 |
 | 4 | Plain owner web panel | todo | Part F, Step 4 |

@@ -22,6 +22,41 @@ Blockers:  <or "none">
 
 ## Log
 
+## 2026-11-25 — Step 1 — awaiting approval
+Branch:    step-1-guardrails
+Done:      - Spike 4 closed: the owner scanned the printed QR and approved the print (D-10).
+           - Spikes 1 and 2 closed: 42 signed documents checked with ZATCA's SDK and its developer
+             sandbox; library `khaledhajsalem/zatca-php` (D-12); the plan's VAT rule passes with
+             zero errors and zero warnings (D-13, owner approval pending).
+           - Staging: migration `20261125120000_create_app_schema` applied to
+             `mini-cashier-staging`; hosted database connections are encrypted (D-14); Node 24
+             pinned for the Vercel build.
+           - Docs: runbook, architecture, Android and signer notes, changelog.
+Evidence:  `JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run check` (all passed, 0 failed): guard passed
+           (tests now: Vitest 90 declarations, Playwright 3, pgTAP 19, PHPUnit 4, Android 4);
+           format passed; lint 0 problems; typecheck passed; repository checks passed (162 files);
+           unit 168 passed; pgTAP 19 passed; integration 8 passed; end-to-end 3 passed;
+           signer 4 passed, PHPStan 0 errors, audit clean; android 4 passed, lint clean, APK built.
+           ZATCA sandbox: `spikes/1-zatca-libraries/results/khaledhajsalem.tsv`, 7 of 7 PASS for
+           the chosen rule. `npx supabase migration list --remote`: local and remote both at
+           20261125120000. CI run for the final commit: named in the end-of-step report.
+           Earlier proofs: CI red on a failing test (run 45621707175); guard rejects a deleted
+           test (first session entry).
+Outcomes:  none proven yet (all pending, see `docs/OUTCOMES.md`); Step 1 builds the guardrails.
+Decisions: D-12 ZATCA library and PHP 8.4; D-13 VAT rule (owner approval pending);
+           D-14 temporary risk, hosted database TLS without CA check until Step 2.
+           Earlier in this step: D-1 to D-11.
+Owner:     Acceptance checklist and the merge question are in the end-of-step report.
+           Open owner items: approve the VAT rule (D-13); confirm the Vercel preview answers at
+           `/api/health`; shop answers (plan Part G); tell the shop it keeps its own compliant
+           system until this one passes simulation (plan Part G, during Step 1).
+Next:      Wait for "تمام" or "go". Then re-run every check, record the merge, merge into `main`,
+           confirm `main` is green, delete the branch. Do not start Step 2 before that.
+Carried:   to Step 2: CA-verified database TLS (D-14), rounding bound property test (D-13),
+           `attachDatabasePool` on Vercel (D-8); to Step 3: the newer ZATCA SDK in CI (D-12),
+           pooler check during the signer call (D-8); to Step 5: Roborazzi proof (D-11), print time.
+Blockers:  none for the merge decision.
+
 ## 2026-11-25 — Step 1 — in progress (end of second session)
 Branch:    step-1-guardrails
 Done:      - D-9: no branch protection on `main`, accepted by the owner (guard and CI are the lock).
