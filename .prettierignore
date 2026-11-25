@@ -1,0 +1,17 @@
+node_modules/
+.next/
+coverage/
+playwright-report/
+test-results/
+vendor/
+build/
+.gradle/
+package-lock.json
+supabase/.temp/
+supabase/.branches/
+# Prose is written by hand: the plan and rule files keep their own layout.
+*.md
+# Golden files have a fixed, approved byte content (TST-9).
+tests/golden/
+# Claude Code settings are owned by the owner and are not reformatted.
+.claude/

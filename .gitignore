@@ -1,0 +1,48 @@
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+
+# Node
+node_modules/
+*.tsbuildinfo
+coverage/
+.eslintcache
+
+# Next.js
+.next/
+next-env.d.ts
+.vercel/
+
+# Playwright
+playwright-report/
+test-results/
+
+# Environment and secrets: only .env.example is ever committed (CLAUDE.md section 2, item 8)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.csr
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# PHP
+vendor/
+.phpunit.cache/
+.php-cs-fixer.cache
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+captures/
