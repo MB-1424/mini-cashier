@@ -15,3 +15,5 @@ supabase/.branches/
 tests/golden/
 # Claude Code settings are owned by the owner and are not reformatted.
 .claude/
+# The PHP service has its own formatter (PHP-CS-Fixer) and Composer file conventions.
+services/
