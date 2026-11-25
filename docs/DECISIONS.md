@@ -145,3 +145,20 @@ Verified by:      `spikes/3-issue-concurrency/issue-invoice.int.test.ts` (5 test
                   https://vercel.com/kb/guide/connection-pooling-with-functions
 Rollback:         reserve-then-finalise in two transactions would release the lock during signing
                   but leaves a gap when signing fails, which outcome O6 forbids; not recommended.
+
+## D-9 — Accepted risk: no branch protection on `main`            (2026-11-25, step 1)
+Plan said:        C4: the locks are the CI `guard` check and, where the GitHub plan allows it on a
+                  private repository, branch protection on `main`.
+Done instead:     No branch protection. GitHub answers "Upgrade to GitHub Pro" for branch
+                  protection and rulesets on this private repository, and the owner decided on
+                  2026-11-25 not to buy GitHub Pro. The lock is CI with `guard` plus the working
+                  rule that only the agent merges, and only after the owner's "تمام" or "go".
+Why it is better: Not better; an accepted risk, approved by the owner. Nothing technical stops a
+                  direct push to `main`. What remains: CI runs on every push to `main` and its
+                  `guard` job compares with the commit before the push, so a bad push turns red;
+                  every merge is preceded by a full check run and an end-of-step report.
+Future check:     security: revisit if a second person or tool gets push access, or before
+                  production (Step 6); cost: GitHub Pro was about 4 USD a month at decision time.
+Verified by:      GitHub API on 2026-11-25: `GET /repos/MB-1424/mini-cashier/rulesets` → 403
+                  "Upgrade to GitHub Pro or make this repository public to enable this feature".
+Rollback:         upgrade the account and protect `main` (require the CI jobs, no direct pushes).

@@ -1,0 +1,14 @@
+# Versions live only here (apps/android/CLAUDE.md rule 19). No dynamic versions.
+[versions]
+agp = "9.5.2"
+zxing = "3.5.4"
+sunmiPrinter = "1.0.24"
+junit = "4.13.2"
+
+[libraries]
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+sunmi-printer = { module = "com.sunmi:printerlibrary", version.ref = "sunmiPrinter" }
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
