@@ -1,20 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { TreeState } from '../repo/tree-state.ts';
+import { treeOf as tree } from '../repo/tree-fixture.ts';
 import type { Approval } from './approvals.ts';
 import { evaluateGuard } from './evaluate.ts';
 
 // Skip markers are assembled from parts so that this file does not itself contain one.
 const skipCall = ['it', 'skip'].join('.');
 const onlyCall = ['it', 'only'].join('.');
-
-/** Builds a tree where the blob id of a file is derived from its content. */
-function tree(files: Readonly<Record<string, string>>): TreeState {
-  const entries = Object.entries(files);
-  return {
-    blobs: new Map(entries.map(([filePath, source]) => [filePath, `blob:${source}`])),
-    sources: new Map(entries),
-  };
-}
 
 const twoTests = "it('adds', () => {});\nit('subtracts', () => {});\n";
 const oneTest = "it('adds', () => {});\n";
