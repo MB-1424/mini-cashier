@@ -1,0 +1,295 @@
+# Decisions
+
+Newest entry last. Format: plan C7. Record here: every departure from plan Part E, version
+choices, new dependencies (SEC-12), spike results and accepted risks.
+
+## D-1 — Toolchain and versions            (2026-11-25, step 1)
+Plan said:        Verify current stable versions in Step 1 (plan E1); research on 2026-11-23 saw
+                  TypeScript 6.0, Next.js 16 and Zod 4.
+Done instead:     Pinned exact versions (`.npmrc` `save-exact`, checked by `npm run check:repo`):
+                  Node 24 LTS, npm 11 workspaces; TypeScript 6.0.3; Next.js 16.4.6, React 19.3.1,
+                  Zod 4.6.7, server-only 0.0.1; ESLint 10.15.0, @eslint/js 10.0.1,
+                  typescript-eslint 8.74.0, @vitest/eslint-plugin 1.6.28, globals 17.14.0;
+                  Vitest 5.1.2; Playwright 1.65.1; Prettier 3.10.1; Supabase CLI 3.4.0
+                  (Postgres 17). Signer: PHP 8.4 (provisional, see D-6), PHPUnit 13.4.8,
+                  PHPStan 2.3.7 with strict-rules 2.1.2, PHP-CS-Fixer 3.95.32.
+                  CI actions pinned by commit: checkout v7.0.1, setup-node v7.1.0, setup-php 2.40.0.
+Why it is better: These are the current stable releases on the registries on 2026-11-25. All are
+                  actively maintained; licences are MIT, except TypeScript and Playwright
+                  (Apache-2.0) and PHPUnit (BSD-3-Clause). Nothing is paid.
+Future check:     maintenance: upgrades are visible one-line diffs; cost: none; security:
+                  `composer audit` runs in CI, an npm audit gate is still to be added (Step 6);
+                  lock-in: none; SoftPOS add-on: not affected.
+Verified by:      `npm view <package> version` and Packagist on 2026-11-25; the test
+                  "rejects the range ^5.1.2" in `tools/checks/pinned-versions.test.ts`.
+Rollback:         change the version in the manifest and reinstall.
+
+## D-2 — TypeScript 6.0, not 7.0            (2026-11-25, step 1)
+Plan said:        Use the current stable TypeScript.
+Done instead:     TypeScript 6.0.3, although 7.0.2 is the newest release.
+Why it is better: typescript-eslint 8.74.0 supports TypeScript `>=4.8.4 <6.1.0`. The type-aware
+                  lint rules (TS-2: `strictTypeChecked`, no floating promises, exhaustive
+                  switches) are the review the owner cannot do; they do not run on 7.0 yet.
+Future check:     maintenance: move to 7.x once typescript-eslint supports it; others: none.
+Verified by:      `npm view typescript-eslint peerDependencies`; `npm run lint` and
+                  `npm run typecheck` green on 6.0.3.
+Rollback:         not applicable (this is the conservative choice).
+
+## D-3 — npm workspaces as the package manager            (2026-11-25, step 1)
+Plan said:        Monorepo (plan E2); no package manager named.
+Done instead:     npm workspaces (`apps/web`, `packages/*`) with a committed `package-lock.json`.
+Why it is better: npm ships with Node, needs no extra install on the owner's machine, on CI or
+                  on Vercel, and one lockfile covers the repository.
+Future check:     maintenance: none extra; lock-in: low (a lockfile can be converted).
+Verified by:      `npm ci` in CI; https://docs.npmjs.com/cli/using-npm/workspaces
+Rollback:         replace the lockfile and the `workspaces` field.
+
+## D-4 — Lint: no inline disables, and size limits            (2026-11-25, step 1)
+Plan said:        TS-3: `eslint-disable` needs a reason. CODE-2: choose size and complexity
+                  thresholds in Step 1 and record them.
+Done instead:     Inline `eslint-disable` comments are switched off entirely
+                  (`linterOptions.noInlineConfig`). An exception is a file-pattern block in
+                  `eslint.config.mjs` with a comment. Thresholds: complexity 10, nesting depth 3,
+                  4 parameters, 300 lines per file, 60 lines per function (test `describe` blocks
+                  are exempt from the function limit). `Math.floor`, `ceil` and `trunc` are banned
+                  together with `Math.round` (MON-1). The React hooks and Next.js lint plugins are
+                  not installed yet: they matter when client components arrive (Step 4).
+Why it is better: Stricter than the rule, with no new dependency: every exception is in one file
+                  that can be audited. TS-3 in `docs/CODING_STANDARDS.md` is updated to match.
+Future check:     maintenance: a limit that proves wrong is changed here with a new entry.
+Verified by:      `npm run lint` (zero warnings allowed);
+                  https://eslint.org/docs/latest/use/configure/configuration-files
+Rollback:         remove `noInlineConfig` and add a comment-description plugin.
+
+## D-5 — The guard check and owner approvals            (2026-11-25, step 1)
+Plan said:        C4: a CI `guard` check fails when the number of tests drops, a test is skipped,
+                  a merged migration is edited, or a golden file changes.
+Done instead:     `tools/guard` compares the branch with `main` using git blob ids. It also fails
+                  when a test file is deleted or renamed. Three findings can be excused by an
+                  owner approval recorded in `tools/guard/approvals.json` (golden changed, test
+                  file deleted, suite got smaller); the entry names the date and the decision id
+                  and counts only in the branch that adds it. A skipped test and an edited
+                  migration can never be approved. Tests are counted from the source
+                  (Vitest, Playwright, pgTAP plans, PHPUnit, Kotlin).
+Why it is better: Without a recorded approval path, an owner-approved golden change could only
+                  be merged by switching the guard off. Each approval used is printed in the CI
+                  log and listed in the end-of-step report.
+Future check:     security: the approval file is written by the agent, so the owner's "تمام" on
+                  the report that lists it is the real control; branch protection would add a
+                  second lock (see PROGRESS, blockers).
+Verified by:      `tools/guard/evaluate.test.ts` (for example "fails when a test file is
+                  deleted, even if another file gains tests"), `tools/guard/suites.test.ts`.
+Rollback:         empty the approval list type in `tools/guard/approvals.ts`.
+
+## D-6 — Signer skeleton: single front controller, PHP 8.4 for now            (2026-11-25, step 1)
+Plan said:        Decide in spike 1: Slim 4 or a single front controller; PHP 8.5 is the
+                  conservative branch, 8.4 acceptable.
+Done instead:     A single front controller with framework-free handlers and no router library.
+                  `composer.json` pins `~8.4.0` provisionally: 8.4 is on this machine and has
+                  security support. The PHP branch is closed by the spike 1 decision, together
+                  with the ZATCA library.
+Why it is better: Three fixed routes need no dependency (SEC-12); handlers are plain classes, so
+                  adding a router later changes one file.
+Future check:     maintenance: PHP 8.4 security support ends 2028-12-31 (php.net); revisit in
+                  spike 1.
+Verified by:      `composer check` (4 tests); https://www.php.net/supported-versions.php
+Rollback:         `composer require slim/slim` and route to the same handlers.
+
+## D-7 — Local database image pinned to the one already on the machine            (2026-11-25, step 1)
+Plan said:        Tests run against the local Supabase database (TST-5).
+Done instead:     Supabase CLI 3.4.0 defaults to the image `supabase/postgres:17.12.0.002`
+                  (about 1.6 GB). The owner's machine already holds `17.11.0.018` and has little
+                  free disk, so the local stack is pinned to it through the untracked file
+                  `supabase/.temp/postgres-version` (and `gotrue-version` v2.197.0). CI uses the
+                  CLI default.
+Why it is better: No large download on the owner's machine. Accepted risk: a patch-level
+                  difference between local and CI Postgres 17; CI is the reference.
+Future check:     maintenance: after `supabase link` the CLI takes the hosted project's version;
+                  re-check this pin then.
+Verified by:      `npm run db:test` locally (19 tests) and the `database` job in CI.
+Rollback:         delete `supabase/.temp/postgres-version` and let the CLI pull its default.
+Update 2026-11-25: `supabase link` rewrote the pin to the staging project's version (17.12.0.000);
+                  it was set back to 17.11.0.018 on the owner's Mac. Staging itself runs 17.12.
+
+## D-8 — Spike 3: the issue pattern, and node-postgres as the database client            (2026-11-25, step 1)
+Plan said:        E4: one transaction locks the counter row, calls the signer, stores the document
+                  and advances the counter; spike 3 measures holding the lock across the signer
+                  call. DB-11: the issuing transaction sets a lock timeout and a statement timeout.
+Done instead:     The plan's pattern is kept; the spike confirms it. Details fixed for Step 2:
+                  (1) Database client: node-postgres `pg` 8.23.1 with `@types/pg` 8.23.1 (MIT,
+                  actively maintained), parameterised queries only, through Supabase's
+                  transaction pooler on the hosted projects.
+                  (2) Limits are set inside the transaction with `set_config(..., true)`:
+                  starting values lock_timeout 3 s, statement_timeout 5 s,
+                  idle_in_transaction_session_timeout 10 s; signer HTTP timeout 5 s; the pool
+                  wait gets its own limit.
+                  (3) `lock_timeout` (SQLSTATE 55P03) and `statement_timeout` (57014) while
+                  waiting for the counter are one retryable "busy" result that uses no number.
+Why it is better: Correct under 50 concurrent confirmations with a slow, failing signer: no gap,
+                  no duplicate, unbroken chain, counter equals document count, a failed issue
+                  uses no number. Measured: a lone issue costs about 6 ms of database time;
+                  with a 200 ms signer all 50 are issued, with 500 ms 21 of 50 are turned away
+                  as busy after 5 s (table in `spikes/3-issue-concurrency/README.md`).
+                  `pg` because Vercel's connection-pooling guide is written for it
+                  (`attachDatabasePool`), and Supabase's connection guide warns that postgres.js
+                  pipelines queries by default, which can misbehave in transaction mode.
+Future check:     maintenance: `pg` is the long-standing default client; cost: none; security:
+                  parameterised queries only (SEC-7); lock-in: the client sits behind the data
+                  access layer; SoftPOS add-on: not affected (payments are stored before issuing).
+                  Accepted risk: issuing is serial per store, one document per signer call.
+                  Still to verify on staging: a transaction stays pinned through the transaction
+                  pooler during the signer call. Carried to Step 3, where the real signer call
+                  first runs against staging (the agent has no staging database password).
+Verified by:      `spikes/3-issue-concurrency/issue-invoice.int.test.ts` (5 tests, for example
+                  "gives 50 concurrent confirmations a gapless, duplicate-free, unbroken chain when
+                  the slow signer fails for every fifth sale");
+                  https://www.postgresql.org/docs/17/runtime-config-client.html (lock_timeout);
+                  https://supabase.com/docs/guides/database/connecting-to-postgres;
+                  https://vercel.com/kb/guide/connection-pooling-with-functions
+Rollback:         reserve-then-finalise in two transactions would release the lock during signing
+                  but leaves a gap when signing fails, which outcome O6 forbids; not recommended.
+
+## D-9 — Accepted risk: no branch protection on `main`            (2026-11-25, step 1)
+Plan said:        C4: the locks are the CI `guard` check and, where the GitHub plan allows it on a
+                  private repository, branch protection on `main`.
+Done instead:     No branch protection. GitHub answers "Upgrade to GitHub Pro" for branch
+                  protection and rulesets on this private repository, and the owner decided on
+                  2026-11-25 not to buy GitHub Pro. The lock is CI with `guard` plus the working
+                  rule that only the agent merges, and only after the owner's "تمام" or "go".
+Why it is better: Not better; an accepted risk, approved by the owner. Nothing technical stops a
+                  direct push to `main`. What remains: CI runs on every push to `main` and its
+                  `guard` job compares with the commit before the push, so a bad push turns red;
+                  every merge is preceded by a full check run and an end-of-step report.
+Future check:     security: revisit if a second person or tool gets push access, or before
+                  production (Step 6); cost: GitHub Pro was about 4 USD a month at decision time.
+Verified by:      GitHub API on 2026-11-25: `GET /repos/MB-1424/mini-cashier/rulesets` → 403
+                  "Upgrade to GitHub Pro or make this repository public to enable this feature".
+Rollback:         upgrade the account and protect `main` (require the CI jobs, no direct pushes).
+
+## D-10 — Spike 4: the receipt is a bitmap, printed through Sunmi's printer library            (2026-11-25, step 1)
+Plan said:        E1: the device draws one 384-px bitmap (Arabic text and QR) from server data;
+                  Sunmi printer library behind `ReceiptPrinter`.
+Done instead:     As planned, proven on the Sunmi V2 Pro (Android 7.1.2): Android's own text
+                  layout draws Arabic correctly, `com.sunmi:printerlibrary` 1.0.24 prints the
+                  bitmap, and the printer reported success. New dependencies (spike only until
+                  Step 5): `com.sunmi:printerlibrary` 1.0.24 (vendor SDK), `com.google.zxing:core`
+                  3.5.4 (Apache-2.0, QR encoding), JUnit 4.13.2 (tests).
+                  Toolchain: Gradle 9.9.2 (wrapper checksum pinned), AGP 9.5.2 with built-in
+                  Kotlin, JDK 17, `compileSdk` 36. Android Lint treats warnings as errors;
+                  `GradleDependency`, `AndroidGradlePluginVersion` and `OldTargetApi` are off so
+                  that an upstream release cannot turn CI red by itself (it did once: AGP 9.5.3
+                  appeared during the spike, CI run 45651136676).
+Why it is better: Confirms the plan. Two findings for Step 5: left-to-right values (dates,
+                  numbers with separators, ids) must be embedded or Arabic text reorders them;
+                  `java.util.Base64` does not exist on API 25, and the device does not need it.
+Future check:     maintenance: the Sunmi library is the vendor's own; lock-in: it sits behind
+                  `ReceiptPrinter`; SoftPOS add-on: not affected.
+                  The owner scanned the printed QR and approved the print on 2026-11-25.
+                  Open: print time is not measured yet. Step 5 shows the issue time as Riyadh
+                  local time in a readable format (owner note).
+Verified by:      `spikes/4-hello-receipt` (4 unit tests, for example "the QR drawn for the sample
+                  payload reads back as the same text"); logcat `print result: Printed`;
+                  https://developer.android.com/build/releases/gradle-plugin
+Rollback:         not applicable.
+
+## D-11 — Android: minSdk 25, and Roborazzi for the receipt golden image            (2026-11-25, step 1)
+Plan said:        E7: decide `minSdk` in Step 1 (the V2 Pro is API 25; the later SoftPOS SDK needs
+                  26 or higher). E9: choose the screenshot/golden tool in Step 1; Google's own
+                  plugin is unmaintained and its replacement is experimental.
+Done instead:     `minSdk` 25 for V1. Roborazzi (on Robolectric native graphics, JVM) for the
+                  receipt-bitmap golden image and the few screen goldens.
+Why it is better: minSdk 25 is the only value that runs on the shop's V2 Pro; AndroidX's
+                  minimum is below it. The SoftPOS add-on will need a newer device anyway
+                  (plan Part G: Sunmi V3), and raising `minSdk` then is a one-line change.
+                  Roborazzi is the one actively released JVM tool (monthly releases) and can
+                  capture a plain `Bitmap`, which is exactly what the receipt is. Google's
+                  standalone screenshot plugin is documented as no longer maintained and its
+                  successor is experimental; Paparazzi's stable line dates from 2024 and its
+                  2.0 alphas need Java 21.
+Future check:     Not yet proven here: that Robolectric's native graphics shapes Arabic like the
+                  device does, and that Roborazzi works with AGP 9.5. Both are checked at the
+                  start of Step 5 before any app code; the fallback is a golden test that runs
+                  on the device. Robolectric's lowest simulated SDK is 24, so API 25 is covered.
+Verified by:      documentation only, read on 2026-11-25:
+                  https://developer.android.com/studio/preview/compose-screenshot-testing,
+                  https://github.com/takahirom/roborazzi, https://github.com/cashapp/paparazzi,
+                  https://github.com/robolectric/robolectric/releases
+Rollback:         choose the on-device golden test instead; no app code depends on the tool yet.
+
+## D-12 — Spike 1: ZATCA library khaledhajsalem/zatca-php, on PHP 8.4            (2026-11-25, step 1)
+Plan said:        E1: default `sevaske/php-zatca-xml`, runner-up `khaledhajsalem/zatca-php`; choose in
+                  spike 1 by signing golden invoices and credit notes with both and running them
+                  through ZATCA's validator and developer portal.
+Done instead:     `khaledhajsalem/zatca-php`, pinned to 1.2.1, used only through its lower-level
+                  classes (`ZatcaInvoice::generateXml`, `InvoiceSigner::signInvoice`, the API
+                  client); its `calculateTotals()` and `ZatcaManager` are never used.
+                  PHP branch 8.4 (security support to the end of 2028), as already pinned.
+                  The signer stays a single front controller (D-6).
+Why it is better: With the chosen VAT rule (D-13), all 7 of its documents pass ZATCA's sandbox
+                  compliance check with zero errors and zero warnings. `sevaske` 3.5.0 gets the
+                  warning `invoiceTotal_QRCODE_INVALID` on every document that carries a payable
+                  rounding amount: it has no input for that amount and its QR code holds the total
+                  before rounding. Its 4.0.0 release candidate has the same gap. Outcome O14
+                  needs zero warnings.
+Future check:     maintenance: a small project (one maintainer, about 440 installs a month):
+                  pinned exactly, upgraded only with the golden suite green, kept behind
+                  `ZatcaProvider` with a paid API provider as fallback (plan E1);
+                  security: `composer audit` clean on 2026-11-25; the package ships a public
+                  sandbox test key under `vendor/`, which is never deployed with a real key;
+                  amounts are PHP floats inside the library: the signer formats from integer
+                  halalas and a test compares every printed amount with the input;
+                  lock-in: low, the signer has three calls.
+                  Accepted risk: ZATCA's SDK from zatca.gov.sa (`zatca-envoice-sdk-203`) is out
+                  of date and rejects every document, including those the sandbox passes; the
+                  sandbox is the reference until the newer SDK from the developer portal is in
+                  CI (Step 3, owner downloads it).
+Verified by:      `spikes/1-zatca-libraries/results/khaledhajsalem.tsv` and `sevaske.tsv`
+                  (42 signed documents, 2026-11-25); ZATCA developer-portal sandbox
+                  `/compliance/invoices`; https://www.php.net/supported-versions.php
+Rollback:         implement the same three calls with another library or a paid API provider
+                  behind `ZatcaProvider`; the golden documents decide.
+
+## D-13 — Spike 2: the VAT rule            (2026-11-25, step 1; approved by the owner on 2026-11-25)
+Plan said:        E3 (default): line net = round-half-up(line gross × 100 / 115); net total = sum
+                  of line nets; VAT = round-half-up(net total × 15%); total = net + VAT; any
+                  1–2 halala gap to the shelf total goes to the payable rounding amount.
+Done instead:     The plan's rule, unchanged in its amounts, with two points fixed by the spike:
+                  (1) each line also carries line VAT = round-half-up(line net × 15%) and
+                  line amount with VAT = line net + line VAT;
+                  (2) in the XML the item price is the line net for the line's quantity
+                  (price base quantity = quantity), so quantity × price equals the line net.
+                  The amount due is always the shelf total; the payable rounding amount is the
+                  difference and may be positive or negative. Full text:
+                  `spikes/2-vat-rule/README.md`.
+Why it is better: All 7 documents (3 × 50.00, 13 × 100.00, ten lines, 1 × 1.00, 100 × 0.95,
+                  Arabic names, a credit note) pass ZATCA's sandbox with zero errors and zero
+                  warnings. Stating a rounded unit price instead draws the warning
+                  `BR-KSA-EN16931-11`. Rounding one unit first and multiplying also passes, but
+                  its gap grows with the quantity (45 halalas on 100 × 0.95).
+Future check:     The owner approved the rule as written on 2026-11-25, so it is now fixed
+                  (CLAUDE.md section 2, item 11). The shop's accountant signs the reference
+                  figures in Step 2. Step 2 proves the bound of the
+                  rounding amount with a property test. SoftPOS add-on: not affected.
+Verified by:      `spikes/2-vat-rule/vat-rules.test.ts` (for example "gives net 130.43, VAT 19.56,
+                  total 149.99 and a rounding of one halala");
+                  `spikes/1-zatca-libraries/results/khaledhajsalem.tsv`, rule
+                  `line-net-base-quantity`.
+Rollback:         the rule changes only with the owner's approval and new golden files.
+
+## D-14 — Temporary risk: hosted database connections are encrypted but not CA-verified            (2026-11-25, step 1)
+Plan said:        Nothing specific; SEC rules require that no secret or data is exposed.
+Done instead:     On staging and production the server connects to Postgres with TLS always on
+                  (`ssl` in `apps/web/src/server/database/pool-config.ts`), but the server
+                  certificate is not yet checked against Supabase's certificate authority
+                  (`rejectUnauthorized: false`). Local connections use no TLS.
+Why it is better: Not better than full verification; better than the default, which is no TLS at
+                  all when the connection string carries no `sslmode`. Full verification needs
+                  Supabase's CA certificate supplied through the environment and a test against
+                  the hosted database, which could not be run in Step 1 (the agent has no
+                  database password, by design).
+Future check:     security: must be closed in Step 2 before any real data is stored: pass the
+                  CA through a new env variable, set `rejectUnauthorized: true`, and switch on
+                  "Enforce SSL" in the Supabase project. Until then staging holds no data.
+Verified by:      `apps/web/src/server/database/pool-config.test.ts` ("always encrypts the staging
+                  connection"); https://node-postgres.com/features/ssl
+Rollback:         not applicable (a temporary state with a fixed end).

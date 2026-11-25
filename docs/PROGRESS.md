@@ -22,4 +22,170 @@ Blockers:  <or "none">
 
 ## Log
 
-<!-- First entry goes here when Step 1 starts. -->
+## 2026-11-25 — Step 1 — merged
+Branch:    step-1-guardrails (deleted after the merge)
+Done:      - The owner checked the Vercel preview of 3e6a8b9: `/api/health` returned status ok,
+             environment staging, database ok.
+           - Every check re-run on the latest branch state before the merge.
+           - Status set to `merged`; branch merged into `main` with a merge commit.
+Evidence:  `JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run check` on the branch (all passed, 0 failed):
+           guard passed; format passed; lint 0 problems; typecheck passed; repository checks passed
+           (162 files); unit 168 passed; pgTAP 19 passed; integration 8 passed; end-to-end 3 passed;
+           signer 4 passed; android 4 passed. CI on the branch: run 45663010504, seven jobs green.
+           The CI run on `main` after the merge is reported to the owner and recorded in the first
+           entry of Step 2 (no commit goes directly to `main`).
+Outcomes:  none proven yet (all pending, see `docs/OUTCOMES.md`).
+Decisions: none new. Step 1 decisions: D-1 to D-14.
+Owner:     Approved with "تمام" on 2026-11-25. Brings the shop answers (plan Part G) before Step 2.
+Next:      Step 2 is not started. It starts only when the owner says so, from the latest `main`,
+           on a branch named `step-2-...`.
+Carried:   to Step 2: CA-verified database TLS (D-14), rounding bound property test (D-13),
+           `attachDatabasePool` on Vercel (D-8), accountant signs the reference figures;
+           to Step 3: the newer ZATCA SDK in CI (D-12), pooler check during the signer call (D-8);
+           to Step 5: Roborazzi proof (D-11), print time, Riyadh local time on the receipt.
+Blockers:  none.
+
+## 2026-11-25 — Step 1 — awaiting approval (after the owner's rejection of the first report)
+Branch:    step-1-guardrails
+Done:      - Owner's finding: the Vercel preview build of 6c4993b failed ("install typescript")
+             while CI was green. The first report said the deploy was not verified by the agent;
+             the step was not complete.
+           - Root cause, reproduced from a clean clone ("added 48 packages", same error): with
+             Root Directory `apps/web` Vercel runs `npm install` inside the workspace, which
+             installs only what `apps/web/package.json` declares. `typescript`, `@types/node`
+             and `vitest` (the build type-checks the test files) were declared only at the root.
+             CI installed from the root, so it never saw the gap.
+           - Failing check first: CI job `host-build` (clean checkout, `npm install` and
+             `npm run build` inside `apps/web`, no cache, no environment variable) failed on
+             1021f8d with the same message (run 45662124401).
+           - Fix: the three packages are declared in `apps/web/package.json` at the same exact
+             versions (1ab9158). No Vercel project setting needs to change.
+           - Owner decisions recorded: VAT rule D-13 approved as written; on the production
+             database the agent never confirms a migration itself (RUNBOOK).
+Evidence:  clean clone, inside `apps/web`: `CI=1 npm install` then `CI=1 npm run build` passed;
+           `JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run check` and the CI run for the final
+           commit: results in the report to the owner.
+Outcomes:  none touched.
+Decisions: D-13 approved by the owner (2026-11-25). No new decision.
+Owner:     Checks the Vercel preview of the final commit and `/api/health`, then "تمام" or a report.
+Next:      Wait for the owner. No merge before "تمام".
+Blockers:  none.
+
+## 2026-11-25 — Step 1 — awaiting approval
+Branch:    step-1-guardrails
+Done:      - Spike 4 closed: the owner scanned the printed QR and approved the print (D-10).
+           - Spikes 1 and 2 closed: 42 signed documents checked with ZATCA's SDK and its developer
+             sandbox; library `khaledhajsalem/zatca-php` (D-12); the plan's VAT rule passes with
+             zero errors and zero warnings (D-13, owner approval pending).
+           - Staging: migration `20261125120000_create_app_schema` applied to
+             `mini-cashier-staging`; hosted database connections are encrypted (D-14); Node 24
+             pinned for the Vercel build.
+           - Docs: runbook, architecture, Android and signer notes, changelog.
+Evidence:  `JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run check` (all passed, 0 failed): guard passed
+           (tests now: Vitest 90 declarations, Playwright 3, pgTAP 19, PHPUnit 4, Android 4);
+           format passed; lint 0 problems; typecheck passed; repository checks passed (162 files);
+           unit 168 passed; pgTAP 19 passed; integration 8 passed; end-to-end 3 passed;
+           signer 4 passed, PHPStan 0 errors, audit clean; android 4 passed, lint clean, APK built.
+           ZATCA sandbox: `spikes/1-zatca-libraries/results/khaledhajsalem.tsv`, 7 of 7 PASS for
+           the chosen rule. `npx supabase migration list --remote`: local and remote both at
+           20261125120000. CI run for the final commit: named in the end-of-step report.
+           Earlier proofs: CI red on a failing test (run 45621707175); guard rejects a deleted
+           test (first session entry).
+Outcomes:  none proven yet (all pending, see `docs/OUTCOMES.md`); Step 1 builds the guardrails.
+Decisions: D-12 ZATCA library and PHP 8.4; D-13 VAT rule (owner approval pending);
+           D-14 temporary risk, hosted database TLS without CA check until Step 2.
+           Earlier in this step: D-1 to D-11.
+Owner:     Acceptance checklist and the merge question are in the end-of-step report.
+           Open owner items: approve the VAT rule (D-13); confirm the Vercel preview answers at
+           `/api/health`; shop answers (plan Part G); tell the shop it keeps its own compliant
+           system until this one passes simulation (plan Part G, during Step 1).
+Next:      Wait for "تمام" or "go". Then re-run every check, record the merge, merge into `main`,
+           confirm `main` is green, delete the branch. Do not start Step 2 before that.
+Carried:   to Step 2: CA-verified database TLS (D-14), rounding bound property test (D-13),
+           `attachDatabasePool` on Vercel (D-8); to Step 3: the newer ZATCA SDK in CI (D-12),
+           pooler check during the signer call (D-8); to Step 5: Roborazzi proof (D-11), print time.
+Blockers:  none for the merge decision.
+
+## 2026-11-25 — Step 1 — in progress (end of second session)
+Branch:    step-1-guardrails
+Done:      - D-9: no branch protection on `main`, accepted by the owner (guard and CI are the lock).
+           - Spike 4: Android toolchain installed (platform 36, build-tools 36.0.0; no emulator, no
+             system image); `spikes/4-hello-receipt` builds, passes 4 unit tests and Android Lint, and
+             printed the sample receipt on the Sunmi V2 Pro (printer reported success). D-10, D-11.
+           - CI: `android` job added (6 jobs, all green on run for commit 0d81d03).
+           - `/api/health` now reports whether the database answers (503 when it does not).
+           - Spike 1 groundwork: both ZATCA libraries installed and sign offline on PHP 8.4;
+             comparison so far in `spikes/1-zatca-libraries/README.md`.
+Evidence:  `JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run check` (all passed, 0 failed): guard
+           passed; format passed; lint 0 problems; typecheck passed; repository checks passed;
+           unit 112 passed; pgTAP 19 passed; integration 8 passed; end-to-end 3 passed; signer 4
+           passed; android 4 passed, lint clean, debug APK built. CI run for the last commit of
+           the session is named in the report to the owner.
+Outcomes:  none proven yet (all pending, see `docs/OUTCOMES.md`).
+Decisions: D-9 accepted risk (no branch protection); D-10 spike 4 result; D-11 minSdk 25 and Roborazzi.
+Owner:     Needed: (1) scan the printed QR; (2) ZATCA SDK: the official page requires accepting its
+           terms: the owner downloads it into `spikes/1-zatca-libraries/sdk/`, or tells the agent
+           to accept on his behalf; (3) a yes for calling ZATCA's sandbox (developer portal) API
+           with sample data; (4) Supabase staging link and Vercel project; (5) shop answers (later).
+Next:      Spikes 1 and 2 with the validator (golden set through both libraries, VAT rule on the
+           awkward baskets), staging database and deploy, pooler check from D-8, end-of-step report.
+Blockers:  Items 1 to 4 above.
+
+## 2026-11-25 — Step 1 — in progress (end of first session)
+Branch:    step-1-guardrails
+Done:      - Skeleton (plan E2), docs skeleton, `.env.example`, command tables in CLAUDE.md files.
+           - Checks with one real test per tool: TypeScript strict, ESLint (zero warnings), Vitest,
+             pgTAP on local Supabase, Playwright, PHP `composer check`, repository checks, `guard`.
+           - CI on GitHub Actions (guard, web, database, e2e, signer). Proofs: run 45621707175 turned
+             red on a deliberately failing test (removed in the next commit); `guard` rejected a
+             deleted test file locally (`npm run guard -- --base HEAD`: test-file-deleted and
+             test-count-dropped, exit code 1). On CI the guard compares with `main`, which has no
+             tests until this step is merged, so the CI proof of the deleted-test case is the unit
+             test "fails when a test file is deleted, even if another file gains tests".
+           - Spike 3 done: the plan's issue pattern holds under 50 concurrent confirmations (D-8).
+Evidence:  `npm run check` (all passed, 0 failed): guard passed; format passed; lint 0 problems;
+           typecheck passed; repository checks passed (96 files); unit 112 passed; pgTAP 19 passed;
+           integration 5 passed; end-to-end 3 passed; signer 4 passed, PHPStan 0 errors, audit clean.
+           CI: run 45621210088 green (first full run); the run for the last commit of this session
+           is named in the report to the owner.
+Outcomes:  none proven yet (all pending, see `docs/OUTCOMES.md`); guardrail tests for O2 and O13 listed there.
+Decisions: D-1 versions; D-2 TypeScript 6.0; D-3 npm workspaces; D-4 lint limits, no inline disables;
+           D-5 guard and owner approvals; D-6 signer front controller, PHP 8.4 provisional;
+           D-7 local database image pin; D-8 spike 3 issue pattern and node-postgres.
+Owner:     Needed: (1) shop answers (plan Part G); (2) branch protection choice: GitHub Pro, or CI
+           guard only as an accepted risk; (3) go-ahead for the Android toolchain download
+           (about 1.5–2 GB; free disk is about 8.7 GB); (4) go-ahead to download ZATCA's SDK
+           (validator) for spikes 1 and 2; (5) Supabase staging and Vercel linking.
+Next:      Spikes 1 and 2 (ZATCA libraries and VAT rule through the validator), spike 4 (hello
+           receipt APK and the Android CI job), staging database and deploy with a database check
+           in `/api/health`, verify the transaction pooler behaviour on staging (D-8).
+Blockers:  Owner answers above. Branch protection is not available on the free plan for a private repository.
+
+## 2026-11-25 — Step 1 — in progress
+Branch:    step-1-guardrails
+Plan:      1. Skeleton (plan E2): workspaces, `apps/web` (Next.js, `/api/health`), `packages/money`, `packages/contracts`,
+              `supabase/`, `tests/golden/`, `spikes/`, docs skeleton (DECISIONS, OUTCOMES, ARCHITECTURE, RUNBOOK,
+              TEST_STRATEGY, CHANGELOG), `.env.example`. Verify current stable versions and record them as D-1.
+           2. Checks, one real passing test per tool: type-check, ESLint (strict, zero warnings), Vitest, pgTAP on local
+              Supabase, Playwright, PHP (`composer check`), Android (Gradle), the small custom checks named in
+              CODING_STANDARDS, and `guard`. Fill in the Commands sections (root and per-folder CLAUDE.md).
+           3. CI on GitHub Actions with every check plus `guard`; prove that a deliberately failing test turns it red
+              and that `guard` blocks a deleted test. Branch protection: not available on this plan (see Blockers).
+           4. Staging: link the Supabase staging project, deploy to Vercel, `/api/health` reachable.
+           5. Spikes, each closed by a DECISIONS entry: (1) both PHP ZATCA libraries through the validator, choose one;
+              (2) awkward baskets through the validator, fix the VAT rule (owner approves); (3) 50 concurrent
+              confirmations with a slow, failing fake signer, fix the issue pattern; (4) "hello receipt" APK on the
+              Sunmi V2 Pro, Arabic text plus QR.
+           6. Self-review against CLAUDE.md sections 2 and 6, update docs, end-of-step report, stop.
+Done:      - Read CLAUDE.md, the plan, CODING_STANDARDS and both per-folder CLAUDE.md files.
+           - Checked the machine: Node 24.22, npm 11.19, pnpm 10.17, Docker 29.9 (Supabase images already present,
+             Postgres 17.11), PHP 8.4.27, Composer 2.10, OpenJDK 17 (not on PATH), adb sees V222205B03254
+             (V2_PRO, Android 7.1.2, API 25, armeabi-v7a). No Android platform or build-tools installed yet.
+           - Created the branch and set the status to in progress.
+Evidence:  none yet (no checks exist)
+Outcomes:  none touched
+Decisions: none yet
+Owner:     Answers needed: the "Before Step 1" shop questions (plan Part G); GitHub branch protection choice;
+           go-ahead for the Android toolchain download (above 1 GB); Supabase and Vercel linking when reached.
+Next:      Build the skeleton and the checks (items 1–3), which need nothing from the owner.
+Blockers:  Branch protection and rulesets return "Upgrade to GitHub Pro" for this private repository on the free plan.

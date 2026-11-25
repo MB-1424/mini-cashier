@@ -1,0 +1,13 @@
+{
+  "name": "mini-cashier/spike-zatca-sevaske",
+  "description": "Spike 1: sign golden documents with sevaske/php-zatca-xml.",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": "~8.4.0",
+    "sevaske/php-zatca-xml": "3.5.0"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

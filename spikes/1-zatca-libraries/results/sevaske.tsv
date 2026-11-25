@@ -1,0 +1,22 @@
+rule	document	signed	sdk result	sdk findings	sandbox http	sandbox status	sandbox errors	sandbox warnings
+line-net-base-quantity	arabic-names	yes	FAILED	BR-KSA-09 BR-KSA-64 BR-KSA-DEC-05	200	PASS	-	-
+line-net-base-quantity	credit-note-three-at-50	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05	202	WARNING	-	invoiceTotal_QRCODE_INVALID
+line-net-base-quantity	hundred-at-0.95	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05	200	PASS	-	-
+line-net-base-quantity	one-at-1	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05	200	PASS	-	-
+line-net-base-quantity	ten-lines	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-51 BR-KSA-64 BR-KSA-DEC-05	200	PASS	-	-
+line-net-base-quantity	thirteen-at-100	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05	202	WARNING	-	invoiceTotal_QRCODE_INVALID
+line-net-base-quantity	three-at-50	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05	202	WARNING	-	invoiceTotal_QRCODE_INVALID
+line-net-unit-price	arabic-names	yes	FAILED	BR-KSA-09 BR-KSA-64 BR-KSA-DEC-05	200	PASS	-	-
+line-net-unit-price	credit-note-three-at-50	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05	202	WARNING	-	invoiceTotal_QRCODE_INVALID
+line-net-unit-price	hundred-at-0.95	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05	202	WARNING	-	BR-KSA-EN16931-11
+line-net-unit-price	one-at-1	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05	200	PASS	-	-
+line-net-unit-price	ten-lines	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-51 BR-KSA-64 BR-KSA-DEC-05	202	WARNING	-	BR-KSA-EN16931-11
+line-net-unit-price	thirteen-at-100	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05	202	WARNING	-	BR-KSA-EN16931-11 invoiceTotal_QRCODE_INVALID
+line-net-unit-price	three-at-50	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05	202	WARNING	-	invoiceTotal_QRCODE_INVALID
+unit-net	arabic-names	yes	FAILED	BR-KSA-09 BR-KSA-64 BR-KSA-DEC-05	200	PASS	-	-
+unit-net	credit-note-three-at-50	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05 BR-KSA-F-04	202	WARNING	-	invoiceTotal_QRCODE_INVALID
+unit-net	hundred-at-0.95	yes	FAILED	BR-KSA-09 BR-KSA-64 BR-KSA-DEC-05 BR-KSA-F-04	202	WARNING	-	invoiceTotal_QRCODE_INVALID
+unit-net	one-at-1	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05	200	PASS	-	-
+unit-net	ten-lines	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-51 BR-KSA-64 BR-KSA-DEC-05	202	WARNING	-	invoiceTotal_QRCODE_INVALID
+unit-net	thirteen-at-100	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05 BR-KSA-F-04	202	WARNING	-	invoiceTotal_QRCODE_INVALID
+unit-net	three-at-50	yes	FAILED	BR-KSA-09 BR-KSA-50 BR-KSA-64 BR-KSA-DEC-05 BR-KSA-F-04	202	WARNING	-	invoiceTotal_QRCODE_INVALID

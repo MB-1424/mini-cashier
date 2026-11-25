@@ -6,16 +6,21 @@ Tool and rule names marked † were not verified in research: confirm them again
 
 ## Commands (run from `services/zatca-signer/`)
 
-- All checks in one command (style, static analysis, tests, dependency audit; suggested name `composer check`): confirm in Step 1
-- One test: confirm in Step 1
-- Golden documents through ZATCA's validator: confirm in Step 1
-- Build and run the container locally: confirm in Step 1
+- Install: `composer install`
+- All checks in one command (validate, platform requirements, style, static analysis, tests, dependency audit): `composer check`
+- One test: `vendor/bin/phpunit --filter <test method name>`
+- Fix style: `vendor/bin/php-cs-fixer fix`
+- Run locally: `php -S 127.0.0.1:8099 -t public` (health at `/health`)
+- Golden documents through ZATCA's validator: confirm in Step 1 (spike 1)
+- Build and run the container locally: confirm in Step 3 (the container is built when the signer is deployed)
 
-## Decide and record in Step 1 (spike 1)
+## Decided in Step 1 (spike 1, `docs/DECISIONS.md` D-6 and D-12)
 
-- ZATCA library: default `sevaske/php-zatca-xml`, runner-up `khaledhajsalem/zatca-php`; the choice is closed by a decision entry.
-- PHP branch: one with security support that the chosen library supports. Research (23 Nov 2026): 8.5 is the conservative pick, 8.4 acceptable, 8.2 loses security support on 31 Dec 2026, 8.6 was days old.
-- Micro-router (Slim 4) or a single front controller. No full-stack framework.
+- ZATCA library: `khaledhajsalem/zatca-php`, pinned to 1.2.1. Use only `ZatcaInvoice::generateXml`, `InvoiceSigner::signInvoice` and the API client. Never call its `calculateTotals()` or `ZatcaManager`: the caller supplies every amount.
+- PHP branch: 8.4.
+- Routing: a single front controller, no router library.
+- Reference validator: ZATCA's developer-portal sandbox. The SDK served by zatca.gov.sa (`zatca-envoice-sdk-203`) is out of date; the newer SDK from the developer portal is added to CI in Step 3.
+- Signing the same document twice gives the same invoice hash but different signature bytes: rule 7 is tested on the hash and the unsigned XML.
 
 ## Rules
 

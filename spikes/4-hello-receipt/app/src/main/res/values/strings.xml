@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">إيصال تجريبي</string>
+    <string name="print_button">اطبع الإيصال</string>
+    <string name="receipt_preview">معاينة الإيصال</string>
+    <string name="status_ready">جاهز</string>
+    <string name="status_printing">جارٍ الطباعة…</string>
+    <string name="status_printed">تمت الطباعة</string>
+    <string name="status_failed">فشلت الطباعة: %1$s</string>
+</resources>

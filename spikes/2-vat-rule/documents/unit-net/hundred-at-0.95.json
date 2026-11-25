@@ -1,0 +1,42 @@
+{
+  "kind": "invoice",
+  "number": "SPIKE-0019",
+  "uuid": "00000000-0000-4000-8000-000000000019",
+  "issueDate": "2026-11-25",
+  "issueTime": "16:00:00",
+  "counter": 19,
+  "previousHash": "NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==",
+  "refersTo": null,
+  "reason": null,
+  "seller": {
+    "name": "Sample Shop",
+    "vatNumber": "399999999900003",
+    "commercialRegistration": "1010010000",
+    "street": "Prince Sultan Street",
+    "buildingNumber": "2322",
+    "additionalNumber": "2323",
+    "district": "Al Murabba",
+    "city": "Riyadh",
+    "postalCode": "23333",
+    "country": "SA"
+  },
+  "lines": [
+    {
+      "id": 1,
+      "name": "Item at 0.95",
+      "quantity": "100",
+      "price": "0.83",
+      "baseQuantity": null,
+      "net": "83.00",
+      "vat": "12.45",
+      "withVat": "95.45"
+    }
+  ],
+  "totals": {
+    "net": "83.00",
+    "vat": "12.45",
+    "inclusive": "95.45",
+    "rounding": "-0.45",
+    "payable": "95.00"
+  }
+}

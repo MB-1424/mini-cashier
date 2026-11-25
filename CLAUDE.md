@@ -43,12 +43,14 @@ Changing any item here needs the owner's approval first. Enforcement is CI (`gua
 
 Update this block at the end of every work session and at every status change.
 
-- Current step: 1 (not started)
+- Current step: 2 (not started)
 - Branch: none yet
 - State: todo
-- Next action: confirm with the owner that the "Before Step 1" tasks in plan Part G are done, then start Step 1
-- Last approved merge: none
-- Blockers: none recorded
+- Next action: wait for the owner to bring the shop answers (plan Part G) and to say that Step 2 starts; then confirm the "Before Step 2" owner tasks, create `step-2-...` from the latest `main`, and record the CI run of the Step 1 merge on `main` in the first Step 2 entry of `docs/PROGRESS.md`
+- Last approved merge: Step 1, approved by the owner on 2026-11-25
+- Owner decisions in force: VAT rule D-13 (fixed); no branch protection, CI and `guard` are the lock (D-9); on the production database the agent never confirms a migration itself (RUNBOOK)
+- Carried into Step 2: CA-verified database TLS (D-14), rounding bound property test (D-13), `attachDatabasePool` (D-8)
+- Blockers: none
 
 ## 4. The six steps
 
@@ -56,7 +58,7 @@ Status values: `todo`, `in progress`, `awaiting approval`, `merged`. "Build" and
 
 | Step | Goal | Status | Detail |
 |---|---|---|---|
-| 1 | Guardrails and proofs: a wired project where unverified work cannot pass, plus four spikes | todo | Part F, Step 1 |
+| 1 | Guardrails and proofs: a wired project where unverified work cannot pass, plus four spikes | merged (approved 2026-11-25) | Part F, Step 1 |
 | 2 | Money core, database and sale API with a faked signer | todo | Part F, Step 2 |
 | 3 | ZATCA: sign, QR, report exactly once, credit notes | todo | Part F, Step 3 |
 | 4 | Plain owner web panel | todo | Part F, Step 4 |
@@ -101,22 +103,25 @@ Full rulebook with reasons and checks: `docs/CODING_STANDARDS.md` (rule ids in b
 
 ## 7. Commands
 
-Fill these in during Step 1 and keep them current. Until then each one reads "confirm in Step 1".
+Run from the repository root unless a row says otherwise. Docker Desktop must be running for the database commands.
+Keep this table current when a command changes.
 
 | Purpose | Command |
 |---|---|
-| Install everything | confirm in Step 1 |
-| Run every check for the whole project | confirm in Step 1 |
-| Type-check | confirm in Step 1 |
-| Lint | confirm in Step 1 |
-| Unit tests, and one test file | confirm in Step 1 |
-| Database reset from zero, and database tests | confirm in Step 1 |
-| API integration tests | confirm in Step 1 |
-| End-to-end (Playwright) | confirm in Step 1 |
-| Signer checks (run in `services/zatca-signer/`) | confirm in Step 1 |
-| Android checks (run in `apps/android/`) | confirm in Step 1 |
-| Guard check | confirm in Step 1 |
-| Start the app locally | confirm in Step 1 |
+| Install everything | `npm ci`, then `npm run signer:install`, then `npx playwright install --only-shell chromium` (in `apps/web`) |
+| Run every check for the whole project | `npm run check` (on the owner's Mac: `JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run check`) |
+| Type-check | `npm run typecheck` |
+| Lint | `npm run lint` (formatting: `npm run format:check`, fix with `npm run format`) |
+| Unit tests, and one test file | `npm run test:unit`; `npx vitest run <path to file>` |
+| Database reset from zero, and database tests | `npm run db:reset`; `npm run db:test` (starts the local database, resets it, runs pgTAP) |
+| Integration tests (local database) | `npm run test:int` (starts the local database; holds spike 3 so far, API route tests from Step 2) |
+| End-to-end (Playwright) | `npm run test:e2e` |
+| Signer checks (run in `services/zatca-signer/`) | `composer check` (from the root: `npm run signer:check`) |
+| Android checks | `npm run android:check` (unit tests, Android Lint, debug build). The Gradle project lives in `spikes/4-hello-receipt/` until Step 5 builds `apps/android/`. Needs a JDK 17: on the owner's Mac prefix the command with `JAVA_HOME=/opt/homebrew/opt/openjdk@17` |
+| Guard check | `npm run guard` (compares with `origin/main`; another base: `npm run guard -- --base <ref>`) |
+| Repository checks (secrets, env example, tsconfig, pins, outcomes map) | `npm run check:repo` |
+| Web build as the host does it (CI job `host-build`; not part of `npm run check`) | in a clean clone, inside `apps/web`: `CI=1 npm install`, then `CI=1 npm run build`. Anything the web build needs must be declared in `apps/web/package.json` |
+| Start the app locally | `npm run db:start`, then `npm run dev` (http://localhost:3000, health at `/api/health`) |
 
 ## 8. Stop and ask the owner when
 

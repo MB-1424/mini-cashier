@@ -1,0 +1,132 @@
+{
+  "kind": "invoice",
+  "number": "SPIKE-0010",
+  "uuid": "00000000-0000-4000-8000-000000000010",
+  "issueDate": "2026-11-25",
+  "issueTime": "16:00:00",
+  "counter": 10,
+  "previousHash": "NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ==",
+  "refersTo": null,
+  "reason": null,
+  "seller": {
+    "name": "Sample Shop",
+    "vatNumber": "399999999900003",
+    "commercialRegistration": "1010010000",
+    "street": "Prince Sultan Street",
+    "buildingNumber": "2322",
+    "additionalNumber": "2323",
+    "district": "Al Murabba",
+    "city": "Riyadh",
+    "postalCode": "23333",
+    "country": "SA"
+  },
+  "lines": [
+    {
+      "id": 1,
+      "name": "Water",
+      "quantity": "7",
+      "price": "6.09",
+      "baseQuantity": "7",
+      "net": "6.09",
+      "vat": "0.91",
+      "withVat": "7.00"
+    },
+    {
+      "id": 2,
+      "name": "Tea",
+      "quantity": "3",
+      "price": "6.52",
+      "baseQuantity": "3",
+      "net": "6.52",
+      "vat": "0.98",
+      "withVat": "7.50"
+    },
+    {
+      "id": 3,
+      "name": "Coffee",
+      "quantity": "2",
+      "price": "6.52",
+      "baseQuantity": "2",
+      "net": "6.52",
+      "vat": "0.98",
+      "withVat": "7.50"
+    },
+    {
+      "id": 4,
+      "name": "Sandwich",
+      "quantity": "3",
+      "price": "26.06",
+      "baseQuantity": "3",
+      "net": "26.06",
+      "vat": "3.91",
+      "withVat": "29.97"
+    },
+    {
+      "id": 5,
+      "name": "Gum",
+      "quantity": "11",
+      "price": "4.78",
+      "baseQuantity": "11",
+      "net": "4.78",
+      "vat": "0.72",
+      "withVat": "5.50"
+    },
+    {
+      "id": 6,
+      "name": "Juice",
+      "quantity": "1",
+      "price": "10.43",
+      "baseQuantity": "1",
+      "net": "10.43",
+      "vat": "1.56",
+      "withVat": "11.99"
+    },
+    {
+      "id": 7,
+      "name": "Dates",
+      "quantity": "6",
+      "price": "37.83",
+      "baseQuantity": "6",
+      "net": "37.83",
+      "vat": "5.67",
+      "withVat": "43.50"
+    },
+    {
+      "id": 8,
+      "name": "Honey",
+      "quantity": "2",
+      "price": "34.70",
+      "baseQuantity": "2",
+      "net": "34.70",
+      "vat": "5.21",
+      "withVat": "39.91"
+    },
+    {
+      "id": 9,
+      "name": "Bread",
+      "quantity": "9",
+      "price": "32.09",
+      "baseQuantity": "9",
+      "net": "32.09",
+      "vat": "4.81",
+      "withVat": "36.90"
+    },
+    {
+      "id": 10,
+      "name": "Oil",
+      "quantity": "4",
+      "price": "115.93",
+      "baseQuantity": "4",
+      "net": "115.93",
+      "vat": "17.39",
+      "withVat": "133.32"
+    }
+  ],
+  "totals": {
+    "net": "280.95",
+    "vat": "42.14",
+    "inclusive": "323.09",
+    "rounding": "0.00",
+    "payable": "323.09"
+  }
+}

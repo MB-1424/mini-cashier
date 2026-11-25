@@ -1,0 +1,47 @@
+{
+  "name": "mini-cashier",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11"
+  },
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.4",
+    "@vitest/eslint-plugin": "1.6.28",
+    "eslint": "10.15.0",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
+    "supabase": "3.4.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  },
+  "scripts": {
+    "check": "npm run guard && npm run format:check && npm run lint && npm run typecheck && npm run check:repo && npm run test:unit && npm run db:test && npm run test:int && npm run test:e2e && npm run signer:check && npm run android:check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint --max-warnings 0 .",
+    "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck -w apps/web",
+    "test:unit": "vitest run --project unit",
+    "test:e2e": "supabase db start && npm run test:e2e -w apps/web",
+    "dev": "npm run dev -w apps/web",
+    "db:start": "supabase db start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase db start && supabase db reset && supabase test db",
+    "guard": "node tools/guard/main.ts",
+    "check:repo": "node tools/checks/main.ts",
+    "signer:install": "composer --working-dir=services/zatca-signer install --no-interaction",
+    "signer:check": "composer --working-dir=services/zatca-signer check",
+    "test:int": "supabase db start && vitest run --project integration",
+    "android:check": "cd spikes/4-hello-receipt && ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug"
+  }
+}
