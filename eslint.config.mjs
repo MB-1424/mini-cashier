@@ -76,6 +76,10 @@ export default defineConfig(
     '**/playwright-report/',
     '**/test-results/',
     '**/next-env.d.ts',
+    // Build output of the Gradle and Composer projects.
+    '**/build/',
+    '**/.gradle/',
+    '**/vendor/',
     // Not TypeScript: each has its own toolchain (see the per-folder CLAUDE.md files).
     'apps/android/',
     'services/',
