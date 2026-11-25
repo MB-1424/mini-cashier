@@ -31,6 +31,7 @@ android {
                 // Versions are pinned and raised on purpose; a new release upstream must not
                 // turn the build red by itself. The SDK level of the real app is set in Step 5.
                 "GradleDependency",
+                "AndroidGradlePluginVersion",
                 "OldTargetApi",
             )
     }

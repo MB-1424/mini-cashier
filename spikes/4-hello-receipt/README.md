@@ -42,8 +42,9 @@ adb shell am start -n sa.minicashier.spike.receipt/.MainActivity --ez print true
    (`woyou.aidlservice.jiuiv5`) on this device; `printBitmap` then `lineWrap` prints and feeds.
 4. `java.util.Base64` does not exist on API 25. The device never needs it: the server sends
    the QR text ready-made.
-5. Android Lint's `GradleDependency` and `OldTargetApi` checks are switched off: they fail the
-   build when a new version appears upstream, which would turn CI red without a change of ours.
+5. Android Lint's `GradleDependency`, `AndroidGradlePluginVersion` and `OldTargetApi` checks are
+   switched off: they fail the build when a new version appears upstream. This happened during
+   the spike: AGP 9.5.3 was released and turned CI red on an unchanged build (run 45651136676).
 6. Not measured yet: confirm-to-print time (target under 3 seconds, plan Step 5).
 
 Closed by `docs/DECISIONS.md` D-10 once the owner has scanned the QR.

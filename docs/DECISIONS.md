@@ -173,8 +173,9 @@ Done instead:     As planned, proven on the Sunmi V2 Pro (Android 7.1.2): Androi
                   3.5.4 (Apache-2.0, QR encoding), JUnit 4.13.2 (tests).
                   Toolchain: Gradle 9.9.2 (wrapper checksum pinned), AGP 9.5.2 with built-in
                   Kotlin, JDK 17, `compileSdk` 36. Android Lint treats warnings as errors;
-                  `GradleDependency` and `OldTargetApi` are off so that an upstream release
-                  cannot turn CI red by itself.
+                  `GradleDependency`, `AndroidGradlePluginVersion` and `OldTargetApi` are off so
+                  that an upstream release cannot turn CI red by itself (it did once: AGP 9.5.3
+                  appeared during the spike, CI run 45651136676).
 Why it is better: Confirms the plan. Two findings for Step 5: left-to-right values (dates,
                   numbers with separators, ids) must be embedded or Arabic text reorders them;
                   `java.util.Base64` does not exist on API 25, and the device does not need it.
