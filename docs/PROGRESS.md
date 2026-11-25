@@ -22,6 +22,29 @@ Blockers:  <or "none">
 
 ## Log
 
+## 2026-11-25 — Step 1 — merged
+Branch:    step-1-guardrails (deleted after the merge)
+Done:      - The owner checked the Vercel preview of 3e6a8b9: `/api/health` returned status ok,
+             environment staging, database ok.
+           - Every check re-run on the latest branch state before the merge.
+           - Status set to `merged`; branch merged into `main` with a merge commit.
+Evidence:  `JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run check` on the branch (all passed, 0 failed):
+           guard passed; format passed; lint 0 problems; typecheck passed; repository checks passed
+           (162 files); unit 168 passed; pgTAP 19 passed; integration 8 passed; end-to-end 3 passed;
+           signer 4 passed; android 4 passed. CI on the branch: run 45663010504, seven jobs green.
+           The CI run on `main` after the merge is reported to the owner and recorded in the first
+           entry of Step 2 (no commit goes directly to `main`).
+Outcomes:  none proven yet (all pending, see `docs/OUTCOMES.md`).
+Decisions: none new. Step 1 decisions: D-1 to D-14.
+Owner:     Approved with "تمام" on 2026-11-25. Brings the shop answers (plan Part G) before Step 2.
+Next:      Step 2 is not started. It starts only when the owner says so, from the latest `main`,
+           on a branch named `step-2-...`.
+Carried:   to Step 2: CA-verified database TLS (D-14), rounding bound property test (D-13),
+           `attachDatabasePool` on Vercel (D-8), accountant signs the reference figures;
+           to Step 3: the newer ZATCA SDK in CI (D-12), pooler check during the signer call (D-8);
+           to Step 5: Roborazzi proof (D-11), print time, Riyadh local time on the receipt.
+Blockers:  none.
+
 ## 2026-11-25 — Step 1 — awaiting approval (after the owner's rejection of the first report)
 Branch:    step-1-guardrails
 Done:      - Owner's finding: the Vercel preview build of 6c4993b failed ("install typescript")

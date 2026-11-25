@@ -43,14 +43,13 @@ Changing any item here needs the owner's approval first. Enforcement is CI (`gua
 
 Update this block at the end of every work session and at every status change.
 
-- Current step: 1
-- Branch: `step-1-guardrails`
-- State: awaiting approval (second report: the owner rejected the first because the Vercel preview build failed; fixed, with the CI job `host-build` as the new guard)
-- Next action: the owner checks the Vercel preview and `/api/health`, then replies "تمام" or reports what failed. On "تمام": re-run every check, record the merge, merge into `main`, confirm `main` is green and delete the branch. Do not start Step 2 before that
-- Done: skeleton, all checks and CI with `guard` (7 jobs), four spikes with decisions (D-8, D-10, D-12, D-13), staging database migrated, health check with database
-- Last approved merge: none
-- Owner decisions on 2026-11-25: VAT rule D-13 approved (now fixed); on the production database the agent never confirms a migration itself
-- Open owner items: Vercel preview check; shop answers (plan Part G)
+- Current step: 2 (not started)
+- Branch: none yet
+- State: todo
+- Next action: wait for the owner to bring the shop answers (plan Part G) and to say that Step 2 starts; then confirm the "Before Step 2" owner tasks, create `step-2-...` from the latest `main`, and record the CI run of the Step 1 merge on `main` in the first Step 2 entry of `docs/PROGRESS.md`
+- Last approved merge: Step 1, approved by the owner on 2026-11-25
+- Owner decisions in force: VAT rule D-13 (fixed); no branch protection, CI and `guard` are the lock (D-9); on the production database the agent never confirms a migration itself (RUNBOOK)
+- Carried into Step 2: CA-verified database TLS (D-14), rounding bound property test (D-13), `attachDatabasePool` (D-8)
 - Blockers: none
 
 ## 4. The six steps
@@ -59,7 +58,7 @@ Status values: `todo`, `in progress`, `awaiting approval`, `merged`. "Build" and
 
 | Step | Goal | Status | Detail |
 |---|---|---|---|
-| 1 | Guardrails and proofs: a wired project where unverified work cannot pass, plus four spikes | awaiting approval | Part F, Step 1 |
+| 1 | Guardrails and proofs: a wired project where unverified work cannot pass, plus four spikes | merged (approved 2026-11-25) | Part F, Step 1 |
 | 2 | Money core, database and sale API with a faked signer | todo | Part F, Step 2 |
 | 3 | ZATCA: sign, QR, report exactly once, credit notes | todo | Part F, Step 3 |
 | 4 | Plain owner web panel | todo | Part F, Step 4 |

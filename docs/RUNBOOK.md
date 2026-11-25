@@ -18,7 +18,7 @@ Local database image: see `docs/DECISIONS.md` D-7.
 | Name | Database | Hosting | State |
 |---|---|---|---|
 | local | Supabase CLI (Docker) | `npm run dev` | working |
-| staging | Supabase project `mini-cashier-staging` (linked; migrations applied with `npx supabase db push --remote`) | Vercel project `mini-cashier`, root directory `apps/web`; variables `APP_ENV=staging`, `DATABASE_URL` (transaction pooler, port 6543) | database migrated on 2026-11-25; deploy checked by the owner at `/api/health` |
+| staging | Supabase project `mini-cashier-staging` (linked; migrations applied with `npx supabase db push --remote`) | Vercel project `mini-cashier`, root directory `apps/web`; variables `APP_ENV=staging`, `DATABASE_URL` (transaction pooler, port 6543) | database migrated on 2026-11-25; the owner confirmed `/api/health` on the preview of 3e6a8b9 (status ok, database ok) |
 | production | not created | not created | Step 6 |
 
 ## Staging: apply migrations

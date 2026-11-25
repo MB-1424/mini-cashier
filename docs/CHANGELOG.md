@@ -2,7 +2,7 @@
 
 What changed for the people who use the system. One section per merged step.
 
-## Unreleased — Step 1: guardrails and proofs
+## Step 1: guardrails and proofs (merged 2026-11-25)
 
 - Project skeleton, checks and CI. No user-facing feature yet.
 - Staging: database migrated; `/api/health` reports the build and whether the database answers.
