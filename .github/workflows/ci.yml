@@ -50,6 +50,25 @@ jobs:
       - run: npm run check:repo
       - run: npm run test:unit
 
+  host-build:
+    name: web build as the host does it (clean install in apps/web)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # The two commands Vercel runs with Root Directory = apps/web, on a clean checkout with no
+      # package cache. `npm install` inside a workspace installs only what that workspace
+      # declares, so a dependency that is declared only at the repository root breaks this job.
+      # No environment variable is given: the build must not need a secret.
+      - run: npm install
+      - run: npm run build
+
   database:
     name: database from zero, pgTAP tests, integration tests
     runs-on: ubuntu-24.04
