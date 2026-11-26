@@ -54,8 +54,8 @@ project (the certificate is public, not a secret):
 1. Supabase dashboard, the project, Database Settings page, section "SSL Configuration":
    download the certificate (the file is named like `prod-ca-2021.crt`).
 2. Vercel, project `mini-cashier`, Settings, Environment Variables: add `DATABASE_CA_CERT` with
-   the whole text of that file, from `-----BEGIN CERTIFICATE-----` to
-   `-----END CERTIFICATE-----`, for Production and Preview. Redeploy.
+   the whole text of that file, from its first line ("BEGIN CERTIFICATE") to its last line
+   ("END CERTIFICATE"), dashes included, for Production and Preview. Redeploy.
 3. When `/api/health` answers `database: ok`, switch on "Enforce SSL on incoming connections" in
    the same Supabase section. Existing connections without SSL are closed at once; ours use SSL.
 
