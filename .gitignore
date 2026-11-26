@@ -52,3 +52,7 @@ captures/
 spikes/1-zatca-libraries/sdk/
 # Spike output: generated keys, sandbox credentials and signed XML. Never committed.
 spikes/1-zatca-libraries/out/
+
+# Mutation testing sandbox
+.stryker-tmp/
+reports/

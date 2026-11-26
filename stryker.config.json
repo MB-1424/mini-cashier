@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "packages/money/vitest.mutation.config.ts",
+    "related": false
+  },
+  "mutate": [
+    "packages/money/src/**/*.ts",
+    "!packages/money/src/**/*.test.ts",
+    "!packages/money/src/index.ts"
+  ],
+  "reporters": ["clear-text", "progress"],
+  "thresholds": {
+    "high": 95,
+    "low": 90,
+    "break": 85
+  },
+  "tempDirName": ".stryker-tmp",
+  "cleanTempDir": "always",
+  "ignorePatterns": ["apps", "services", "spikes", "supabase", "docs", ".github", "tools"]
+}

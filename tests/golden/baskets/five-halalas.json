@@ -1,0 +1,28 @@
+{
+  "name": "five-halalas",
+  "title": "1 × 0.05, the smallest coin",
+  "titleAr": "حبة واحدة بسعر 0.05",
+  "vatRateBasisPoints": 1500,
+  "lines": [
+    {
+      "name": "Item at 0.05",
+      "unitPriceHalalas": 5,
+      "quantity": 1
+    }
+  ],
+  "expected": {
+    "lines": [
+      {
+        "grossHalalas": 5,
+        "netHalalas": 4,
+        "vatHalalas": 1,
+        "netWithVatHalalas": 5
+      }
+    ],
+    "netHalalas": 4,
+    "vatHalalas": 1,
+    "totalWithVatHalalas": 5,
+    "roundingHalalas": 0,
+    "payableHalalas": 5
+  }
+}

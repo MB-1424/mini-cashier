@@ -1,0 +1,28 @@
+{
+  "name": "thirteen-at-100",
+  "title": "13 × 100.00",
+  "titleAr": "13 حبة بسعر 100.00",
+  "vatRateBasisPoints": 1500,
+  "lines": [
+    {
+      "name": "Item at 100.00",
+      "unitPriceHalalas": 10000,
+      "quantity": 13
+    }
+  ],
+  "expected": {
+    "lines": [
+      {
+        "grossHalalas": 130000,
+        "netHalalas": 113043,
+        "vatHalalas": 16956,
+        "netWithVatHalalas": 129999
+      }
+    ],
+    "netHalalas": 113043,
+    "vatHalalas": 16956,
+    "totalWithVatHalalas": 129999,
+    "roundingHalalas": 1,
+    "payableHalalas": 130000
+  }
+}

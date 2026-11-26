@@ -1,0 +1,127 @@
+{
+  "name": "ten-lines",
+  "title": "Ten different lines",
+  "titleAr": "عشرة أصناف مختلفة",
+  "vatRateBasisPoints": 1500,
+  "lines": [
+    {
+      "name": "Water",
+      "unitPriceHalalas": 100,
+      "quantity": 7
+    },
+    {
+      "name": "Tea",
+      "unitPriceHalalas": 250,
+      "quantity": 3
+    },
+    {
+      "name": "Coffee",
+      "unitPriceHalalas": 375,
+      "quantity": 2
+    },
+    {
+      "name": "Sandwich",
+      "unitPriceHalalas": 999,
+      "quantity": 3
+    },
+    {
+      "name": "Gum",
+      "unitPriceHalalas": 50,
+      "quantity": 11
+    },
+    {
+      "name": "Juice",
+      "unitPriceHalalas": 1200,
+      "quantity": 1
+    },
+    {
+      "name": "Dates",
+      "unitPriceHalalas": 725,
+      "quantity": 6
+    },
+    {
+      "name": "Honey",
+      "unitPriceHalalas": 1995,
+      "quantity": 2
+    },
+    {
+      "name": "Bread",
+      "unitPriceHalalas": 410,
+      "quantity": 9
+    },
+    {
+      "name": "Oil",
+      "unitPriceHalalas": 3333,
+      "quantity": 4
+    }
+  ],
+  "expected": {
+    "lines": [
+      {
+        "grossHalalas": 700,
+        "netHalalas": 609,
+        "vatHalalas": 91,
+        "netWithVatHalalas": 700
+      },
+      {
+        "grossHalalas": 750,
+        "netHalalas": 652,
+        "vatHalalas": 98,
+        "netWithVatHalalas": 750
+      },
+      {
+        "grossHalalas": 750,
+        "netHalalas": 652,
+        "vatHalalas": 98,
+        "netWithVatHalalas": 750
+      },
+      {
+        "grossHalalas": 2997,
+        "netHalalas": 2606,
+        "vatHalalas": 391,
+        "netWithVatHalalas": 2997
+      },
+      {
+        "grossHalalas": 550,
+        "netHalalas": 478,
+        "vatHalalas": 72,
+        "netWithVatHalalas": 550
+      },
+      {
+        "grossHalalas": 1200,
+        "netHalalas": 1043,
+        "vatHalalas": 156,
+        "netWithVatHalalas": 1199
+      },
+      {
+        "grossHalalas": 4350,
+        "netHalalas": 3783,
+        "vatHalalas": 567,
+        "netWithVatHalalas": 4350
+      },
+      {
+        "grossHalalas": 3990,
+        "netHalalas": 3470,
+        "vatHalalas": 521,
+        "netWithVatHalalas": 3991
+      },
+      {
+        "grossHalalas": 3690,
+        "netHalalas": 3209,
+        "vatHalalas": 481,
+        "netWithVatHalalas": 3690
+      },
+      {
+        "grossHalalas": 13332,
+        "netHalalas": 11593,
+        "vatHalalas": 1739,
+        "netWithVatHalalas": 13332
+      }
+    ],
+    "netHalalas": 28095,
+    "vatHalalas": 4214,
+    "totalWithVatHalalas": 32309,
+    "roundingHalalas": 0,
+    "payableHalalas": 32309
+  }
+}

@@ -3,6 +3,7 @@ import type { RepoCheck } from './check.ts';
 import { checkEnvExample } from './env-example.ts';
 import { checkFileNames } from './file-names.ts';
 import { checkMigrations } from './migrations.ts';
+import { checkMoneyPurity } from './money-purity.ts';
 import { checkOutcomes } from './outcomes.ts';
 import { checkPinnedVersions } from './pinned-versions.ts';
 import { checkSecrets } from './secrets.ts';
@@ -16,6 +17,7 @@ export const allChecks: readonly RepoCheck[] = [
   checkPinnedVersions,
   checkApiCache,
   checkMigrations,
+  checkMoneyPurity,
   checkOutcomes,
   checkFileNames,
 ];

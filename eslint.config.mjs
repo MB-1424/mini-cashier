@@ -48,6 +48,11 @@ const syntaxBans = {
       "CallExpression[callee.name='randomUUID'], MemberExpression[property.name='randomUUID']",
     message: 'TS-8: no ambient ids. Take ids from the injected IdGenerator.',
   },
+  moneyArithmetic: {
+    selector:
+      'BinaryExpression[operator=/^(\\+|-|\\*|\\/|%|\\*\\*)$/] > :matches(Identifier[name=/Halalas$/], MemberExpression[property.name=/Halalas$/]), AssignmentExpression[operator=/^(\\+=|-=|\\*=|\\/=|%=)$/] > :matches(Identifier[name=/Halalas$/], MemberExpression[property.name=/Halalas$/])',
+    message: 'MON-2: no arithmetic on an amount outside packages/money. Call the money package.',
+  },
   dangerousHtml: {
     selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
     message: 'SEC-9: no dangerouslySetInnerHTML.',
@@ -80,6 +85,7 @@ export default defineConfig(
     '**/build/',
     '**/.gradle/',
     '**/vendor/',
+    '.stryker-tmp/',
     // Not TypeScript: each has its own toolchain (see the per-folder CLAUDE.md files).
     'apps/android/',
     'services/',
@@ -166,6 +172,20 @@ export default defineConfig(
   },
 
   {
+    // MON-2: the money package is where amount arithmetic lives. The Step 1 spikes are kept as
+    // a record and did their own arithmetic before the package existed.
+    files: ['packages/money/**/*.ts', 'spikes/**/*.ts'],
+    rules: { 'no-restricted-syntax': restrictedSyntax(['moneyArithmetic']) },
+  },
+
+  {
+    // TS-3 exemption: a brand can only be applied with `as`. These three files are the brand
+    // constructors (MON-6); each validates the value before it brands it.
+    files: ['packages/money/src/{halalas,quantity,basis-points}.ts'],
+    rules: { '@typescript-eslint/consistent-type-assertions': 'off' },
+  },
+
+  {
     // CODE-1: shared packages import nothing from the app.
     files: ['packages/**/*.ts'],
     rules: {
@@ -190,6 +210,7 @@ export default defineConfig(
       'apps/web/next.config.ts',
       'apps/web/playwright.config.ts',
       'vitest.config.ts',
+      'packages/money/vitest.mutation.config.ts',
     ],
     rules: { 'no-restricted-exports': 'off' },
   },

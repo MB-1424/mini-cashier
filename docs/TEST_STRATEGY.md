@@ -27,8 +27,8 @@ job in CI (Step 3: it needs the newer SDK from ZATCA's developer portal, see D-1
 |---|---|---|
 | MON-1 | lint bans on `parseFloat`, `toFixed`, `Math.round/floor/ceil/trunc` | built (`eslint.config.mjs`) |
 | MON-1, DB-2 | pgTAP scan for forbidden column types | built (`catalog_rules.test.sql`) |
-| MON-2 | lint rule on amount arithmetic outside `packages/money`; purity test | Step 2 |
-| MON-3 to MON-8 | golden files, property tests, cross-check test, brand tests | Step 2 |
+| MON-2 | lint ban on amount arithmetic outside `packages/money`; purity check | built (`eslint.config.mjs`, `tools/checks/money-purity.ts`) |
+| MON-3 to MON-8 | golden files, property tests, brand tests; SQL cross-check test | built in `packages/money`; the SQL cross-check arrives with the schema |
 | DB-4 | pgTAP scan for cascading foreign keys | built (`catalog_rules.test.sql`); index scan in Step 2 |
 | DB-12 | pgTAP: RLS on every table, no client grants, no client-executable function; config check | built |
 | DB-13 | pgTAP: definer functions pin an empty `search_path` | built |
@@ -46,7 +46,7 @@ job in CI (Step 3: it needs the newer SDK from ZATCA's developer portal, see D-1
 | TST-1 | guard; lint rules against focused and disabled tests | built |
 | TST-2 | outcome-to-test map check | built (`tools/checks/outcomes.ts`) |
 | TST-4, TST-5, TST-7 | Vitest lint rules, no module mocks, no sleeps | built |
-| TST-8 | coverage and mutation thresholds on `packages/money` | Step 2 |
+| TST-8 | coverage and mutation thresholds on `packages/money` | built (`npm run test:money-coverage`, `npm run test:mutation`) |
 | TST-9 | guard (golden file changed) | built |
 | TST-12 | error catalogue cross-reference | Step 2 (with the catalogue) |
 | CODE-1 | packages import nothing from the app | built for `packages/`; layer rules in Step 2 |

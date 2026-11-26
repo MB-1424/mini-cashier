@@ -309,3 +309,35 @@ Future check:     If an answer differs (for example prices without VAT, or many 
                   stop and review the affected rules with the owner before building further.
 Verified by:      the owner's message of 2026-11-26.
 Rollback:         not applicable.
+
+## D-16 — The money package: amounts as branded bigint, refund allocation, test tools            (2026-11-26, step 2)
+Plan said:        MON-10: decide in Step 2 whether an amount in memory is a branded safe-integer
+                  `number` or a `bigint`. MON-8: one `allocate` function for any split.
+                  E9: property-based tests and mutation testing on `packages/money`.
+                  D-13 left the rule for a partial refund to Step 2.
+Done instead:     (1) An amount in memory is a branded `bigint` (`Halalas`; `SignedHalalas` only
+                  for the payable rounding amount). It crosses JSON as an integer number through
+                  two functions that refuse anything that is not a safe whole number.
+                  (2) Refunds: the customer gets back the shelf price of the returned units; the
+                  net of a refunded line is its share of the invoiced line net, allocated by
+                  units with earlier refunds first, so that the refunded nets of a line always
+                  add up to exactly the invoiced net. VAT, total and rounding of the credit note
+                  then follow D-13. This is on the accountant's page for his approval.
+                  (3) `maxRoundingFor`: the largest rounding the rule can produce for a number of
+                  lines (one halala for one line, six for ten); the database will reject more.
+                  (4) New development dependencies: `fast-check` 4.11.0 (MIT, property tests),
+                  `@vitest/coverage-v8` 5.1.2 (MIT, coverage), `@stryker-mutator/core` and
+                  `@stryker-mutator/vitest-runner` 10.1.1 (Apache-2.0, mutation tests). All
+                  actively maintained; none ships to production.
+Why it is better: TypeScript refuses to mix `bigint` with `number`, so a float cannot reach an
+                  amount by accident (outcome O2), and there is no precision limit to think
+                  about. The refund rule means partial refunds can never return more net than
+                  was invoiced (outcome O10).
+Future check:     maintenance: the package has no dependency at run time; lock-in: none.
+                  The reference figures are final only when the shop's accountant has signed them.
+Verified by:      `npm run test:money-coverage`: 100% statements, branches, functions and lines;
+                  `npm run test:mutation`: 144 of 144 mutants killed (score 100);
+                  property tests with the recorded seed 20261126; golden files under
+                  `tests/golden/`, calculated independently.
+Rollback:         amounts could become branded numbers by changing the three brand files and the
+                  JSON functions; the rule and the golden files would not change.

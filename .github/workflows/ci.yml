@@ -49,6 +49,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run check:repo
       - run: npm run test:unit
+      # TST-8: the money package keeps 100% branch coverage and a mutation score of 85 or more.
+      - run: npm run test:money-coverage
+      - run: npm run test:mutation
 
   host-build:
     name: web build as the host does it (clean install in apps/web)

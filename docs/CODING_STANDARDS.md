@@ -32,26 +32,26 @@ Habits from older tutorials are wrong for the versions seen in research (TypeScr
   Check: pgTAP scan of `information_schema.columns` for forbidden types; lint bans on those functions; brand type test.
 - **MON-2** `[fixed O2, O3]` TypeScript money arithmetic exists only in `packages/money`. The package is pure: no I/O, no clock, no randomness, no import from the app.
   Why: a rule written once cannot disagree with itself.
-  Check: lint rule flagging `+ - * /` on amount identifiers outside the package; test that the package has no imports from outside itself.
+  Check: lint ban `moneyArithmetic` in `eslint.config.mjs` (arithmetic on any `...Halalas` name outside the package); `tools/checks/money-purity.ts`.
 - **MON-3** `[fixed O3]` One VAT rule: decision D-13, approved by the owner on 2026-11-25 (the plan's E3 rule with the item price stated for the line's quantity; full text in `spikes/2-vat-rule/README.md`). Round only where the rule says; each rounding point has a comment citing the rule. No extra rounding "to be safe".
   Why: every document must reconcile and pass ZATCA's validator.
   Check: golden files; property tests; validator run (O14).
 - **MON-4** `[advisory, serves O3]` One named rounding function does all rounding (half-up integer division; an explicit, tested rule for negative values). `bigint` division truncates toward zero, so half-up is written out.
   Why: two rounding implementations drift.
-  Check: unit tests on ties and signs; lint ban on other rounding calls.
+  Check: `packages/money/src/divide-half-up.test.ts` (ties, and negative values are refused); lint ban on `Math.round/floor/ceil/trunc`.
 - **MON-5** `[fixed O3]` SQL that verifies totals uses the same integer formula as TypeScript, not `round(numeric)`.
   Why: the database must reject exactly what the package would not produce.
   Check: cross-check test running every golden basket through both.
 - **MON-6** `[advisory]` `Halalas`, `BasisPoints`, `Quantity` and every id type are separately branded. Brands are created only by a parser or a constructor function.
   Why: a quantity cannot be passed where money is expected.
-  Check: one `@ts-expect-error` type test per brand.
+  Check: "does not let a quantity, a rate or a plain bigint stand in for money" in `packages/money/src/halalas.test.ts`.
 - **MON-7** `[advisory, serves O2]` The VAT rate is integer basis points (`1500`), never `0.15`. Quantities are whole units with `CHECK (qty > 0)`.
   Why: keeps every operand an integer. Check: schema constraint and pgTAP test.
 - **MON-8** `[advisory]` Any split of an amount uses one `allocate(total, weights)` function whose parts always sum to `total`, with the remainder distributed deterministically.
-  Why: partial refunds must not lose a halala. Check: property test `sum(allocate(t, w)) === t`.
+  Why: partial refunds must not lose a halala. Check: property test "returns parts that sum to the total" in `packages/money/src/money.property.test.ts`.
 - **MON-9** `[advisory]` Currency is explicit: `currency = 'SAR'` on every money-bearing document row and API object, with `CHECK (currency = 'SAR')`.
   Why: a second currency can never be mixed in silently. Check: pgTAP test.
-- **MON-10** `[advisory]` On the wire, money is an integer JSON number in a field named with its unit (`total_halalas`). Never a decimal or a formatted string. Decide in Step 2 whether memory uses branded safe-integer `number` or `bigint`, and record it; never `JSON.stringify` a raw `bigint`.
+- **MON-10** `[advisory]` On the wire, money is an integer JSON number in a field named with its unit (`total_halalas`). Never a decimal or a formatted string. In memory an amount is a branded `bigint` (D-16); it crosses JSON only through `halalasToInteger` and `halalasFromInteger`; never `JSON.stringify` a raw `bigint`.
   Why: `JSON.stringify` throws on `bigint`, and decimals invite floats. Check: contract test; schema uses integer validation with bounds.
 - **MON-11** `[advisory, serves O12]` Formatting is presentation and lives outside `packages/money`: integer-to-string conversion, explicit locale, explicit numbering system and two fraction digits. The receipt and the ZATCA XML use one fixed-format function. Ask the owner whether receipts use Latin or Arabic-Indic digits.
   Why: runtime locale defaults vary. Check: golden tests on formatted output.
@@ -220,7 +220,7 @@ Habits from older tutorials are wrong for the versions seen in research (TypeScr
 - **TST-7** `[advisory]` Tests set the clock explicitly and restore it afterwards. No sleep-based waiting: poll a condition with a timeout.
   Why: flaky tests teach people to ignore red. Check: lint ban on sleeps in test sources.
 - **TST-8** `[fixed Step 2]` `packages/money` has 100% branch coverage and a mutation score of at least 85 (plan E9). Its property tests run with a fixed, recorded seed; every shrunk counterexample becomes a permanent example test.
-  Why: Step 2 is not done without it. Check: coverage and mutation thresholds in CI.
+  Why: Step 2 is not done without it. Check: `npm run test:money-coverage` (thresholds 100) and `npm run test:mutation` (break at 85), both in CI.
 - **TST-9** `[fixed C4]` Golden files under `tests/golden/`: one JSON per case, stable key order, fixed ids and times inside. They are never regenerated automatically, and CI has no update flag.
   Why: a golden change is a business decision for the owner. Check: `npm run guard` (owner approvals: `tools/guard/approvals.json`, D-5).
 - **TST-10** `[advisory, serves O4, O6, O7]` Concurrency tests assert on final database state: document count, counter value, no duplicate number, intact chain. Not on timing.

@@ -1,0 +1,31 @@
+{
+  "name": "three-at-50-first-unit",
+  "title": "First unit of the 3 × 50.00 invoice",
+  "titleAr": "إرجاع الحبة الأولى",
+  "vatRateBasisPoints": 1500,
+  "lines": [
+    {
+      "name": "Item at 50.00",
+      "unitPriceHalalas": 5000,
+      "quantitySold": 3,
+      "netSoldHalalas": 13043,
+      "quantityAlreadyRefunded": 0,
+      "quantity": 1
+    }
+  ],
+  "expected": {
+    "lines": [
+      {
+        "grossHalalas": 5000,
+        "netHalalas": 4348,
+        "vatHalalas": 652,
+        "netWithVatHalalas": 5000
+      }
+    ],
+    "netHalalas": 4348,
+    "vatHalalas": 652,
+    "totalWithVatHalalas": 5000,
+    "roundingHalalas": 0,
+    "payableHalalas": 5000
+  }
+}

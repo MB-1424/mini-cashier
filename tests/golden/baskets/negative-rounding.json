@@ -1,0 +1,50 @@
+{
+  "name": "negative-rounding",
+  "title": "A basket whose total needs a negative rounding",
+  "titleAr": "ثلاثة أسطر كل سطر 0.10 (تقريب سالب)",
+  "vatRateBasisPoints": 1500,
+  "lines": [
+    {
+      "name": "Item at 0.10",
+      "unitPriceHalalas": 10,
+      "quantity": 1
+    },
+    {
+      "name": "Item at 0.10",
+      "unitPriceHalalas": 10,
+      "quantity": 1
+    },
+    {
+      "name": "Item at 0.10",
+      "unitPriceHalalas": 10,
+      "quantity": 1
+    }
+  ],
+  "expected": {
+    "lines": [
+      {
+        "grossHalalas": 10,
+        "netHalalas": 9,
+        "vatHalalas": 1,
+        "netWithVatHalalas": 10
+      },
+      {
+        "grossHalalas": 10,
+        "netHalalas": 9,
+        "vatHalalas": 1,
+        "netWithVatHalalas": 10
+      },
+      {
+        "grossHalalas": 10,
+        "netHalalas": 9,
+        "vatHalalas": 1,
+        "netWithVatHalalas": 10
+      }
+    ],
+    "netHalalas": 27,
+    "vatHalalas": 4,
+    "totalWithVatHalalas": 31,
+    "roundingHalalas": -1,
+    "payableHalalas": 30
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "three-at-50",
+  "title": "3 × 50.00",
+  "titleAr": "3 حبات بسعر 50.00",
+  "vatRateBasisPoints": 1500,
+  "lines": [
+    {
+      "name": "Item at 50.00",
+      "unitPriceHalalas": 5000,
+      "quantity": 3
+    }
+  ],
+  "expected": {
+    "lines": [
+      {
+        "grossHalalas": 15000,
+        "netHalalas": 13043,
+        "vatHalalas": 1956,
+        "netWithVatHalalas": 14999
+      }
+    ],
+    "netHalalas": 13043,
+    "vatHalalas": 1956,
+    "totalWithVatHalalas": 14999,
+    "roundingHalalas": 1,
+    "payableHalalas": 15000
+  }
+}

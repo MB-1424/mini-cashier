@@ -1,0 +1,31 @@
+{
+  "name": "three-at-50-second-unit",
+  "title": "Second unit, after one was refunded",
+  "titleAr": "إرجاع الحبة الثانية بعد إرجاع الأولى",
+  "vatRateBasisPoints": 1500,
+  "lines": [
+    {
+      "name": "Item at 50.00",
+      "unitPriceHalalas": 5000,
+      "quantitySold": 3,
+      "netSoldHalalas": 13043,
+      "quantityAlreadyRefunded": 1,
+      "quantity": 1
+    }
+  ],
+  "expected": {
+    "lines": [
+      {
+        "grossHalalas": 5000,
+        "netHalalas": 4347,
+        "vatHalalas": 652,
+        "netWithVatHalalas": 4999
+      }
+    ],
+    "netHalalas": 4347,
+    "vatHalalas": 652,
+    "totalWithVatHalalas": 4999,
+    "roundingHalalas": 1,
+    "payableHalalas": 5000
+  }
+}
