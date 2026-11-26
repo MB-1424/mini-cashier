@@ -52,7 +52,11 @@ export default defineConfig({
           name: 'integration',
           environment: 'node',
           sequence: { shuffle: true },
-          include: ['apps/web/src/**/*.int.test.ts', 'spikes/**/*.int.test.ts'],
+          include: [
+            'apps/web/src/**/*.int.test.ts',
+            'packages/**/*.int.test.ts',
+            'spikes/**/*.int.test.ts',
+          ],
           // One database is shared, so integration files run one after another.
           fileParallelism: false,
           testTimeout: 30_000,

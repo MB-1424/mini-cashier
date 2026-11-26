@@ -22,6 +22,39 @@ Blockers:  <or "none">
 
 ## Log
 
+## 2026-11-26 — Step 2 — in progress (end of first session)
+Branch:    step-2-money-core
+Done:      - Plan item 1, complete: `packages/money` (branded bigint amounts, one rounding function,
+             VAT rule D-13, refund allocation, rounding bound), golden baskets and refunds under
+             `tests/golden/` (calculated independently), the accountant's page
+             `docs/accountant/reference-figures-ar.html` (generated from the golden files).
+           - Guardrails: lint ban on amount arithmetic outside the package; purity check; coverage
+             and mutation thresholds in `npm run check` and in CI.
+           - Plan item 2, started: the SQL money formulas (`app.divide_half_up`, `net_of_gross`,
+             `vat_of_net`, `max_rounding_for`, `allocated_slice`) with pgTAP tests, and a
+             cross-check that sends 2011 sampled amounts through SQL and TypeScript (MON-5).
+           - Plan item 5, D-14: closed in code and verified against the staging pooler; a hosted
+             server now needs `DATABASE_CA_CERT`. The logger with redaction (ERR-5, ERR-6).
+           - The guard check rejected an edit of `tests/golden/README.md` (a file already on
+             `main`); the file was restored and the text moved to `docs/accountant/README.md`.
+Evidence:  `JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run check` (all passed, 0 failed): guard passed;
+           format passed; lint 0 problems; typecheck passed; repository checks passed (205 files);
+           unit 307 passed; money coverage 100% (statements, branches, functions, lines);
+           mutation score 100 (144 of 144 killed); pgTAP 39 passed; integration 13 passed;
+           end-to-end 3 passed; signer 4 passed; android 4 passed.
+           CI on 5a4e3ac: seven jobs green. CI for the last commit: in the report to the owner.
+Outcomes:  none mapped yet. O2 and O3 are prepared by the money package and the SQL formulas;
+           they are marked proven when the tables exist.
+Decisions: D-15 shop assumptions; D-16 money package (bigint, refund rule, test tools);
+           D-14 updated (closed in code).
+Owner:     Needed: (1) take `docs/accountant/reference-figures-ar.html` to the shop's accountant
+           for signature; (2) add `DATABASE_CA_CERT` in Vercel (RUNBOOK, "Database certificate
+           authority"), then switch on "Enforce SSL" in Supabase. Until (2) is done the preview
+           of this branch does not start, by design.
+Next:      Plan items 2 to 4: tables, constraints, the server role, immutability triggers, write
+           functions with audit rows, then the API.
+Blockers:  none for continuing; the two owner items above before the end of the step.
+
 ## 2026-11-26 — Step 2 — in progress
 Branch:    step-2-money-core
 Plan:      0. Carried from Step 1: the merge commit 68b6d6c on `main` passed CI run 45665062992

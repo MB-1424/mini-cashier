@@ -46,10 +46,11 @@ Update this block at the end of every work session and at every status change.
 - Current step: 2
 - Branch: `step-2-money-core`
 - State: in progress
-- Next action: follow the plan in the newest `docs/PROGRESS.md` entry (money package, database, write functions, API, test bench, D-14)
+- Next action: plan items 2 to 4 in `docs/PROGRESS.md` (tables and constraints, server role, immutability, write functions with audit rows, then the API)
+- Done so far in this step: `packages/money` with golden figures and the accountant's page; SQL money formulas with the cross-check; D-14 closed in code; the logger
 - Last approved merge: Step 1, approved by the owner on 2026-11-25 (merge 68b6d6c, CI run 45665062992 green on `main`)
 - Owner decisions in force: VAT rule D-13 (fixed); no branch protection, CI and `guard` are the lock (D-9); on the production database the agent never confirms a migration itself (RUNBOOK); Step 2 works on the shop assumptions in D-15 until the shop answers arrive
-- To close in this step: D-14 (CA-verified database TLS); reference figures signed by the shop's accountant
+- Open owner items: the accountant signs `docs/accountant/reference-figures-ar.html`; `DATABASE_CA_CERT` in Vercel and "Enforce SSL" in Supabase (RUNBOOK); shop answers
 - Blockers: none
 
 ## 4. The six steps

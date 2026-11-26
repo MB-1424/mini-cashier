@@ -41,7 +41,7 @@ Habits from older tutorials are wrong for the versions seen in research (TypeScr
   Check: `packages/money/src/divide-half-up.test.ts` (ties, and negative values are refused); lint ban on `Math.round/floor/ceil/trunc`.
 - **MON-5** `[fixed O3]` SQL that verifies totals uses the same integer formula as TypeScript, not `round(numeric)`.
   Why: the database must reject exactly what the package would not produce.
-  Check: cross-check test running every golden basket through both.
+  Check: `packages/money/src/sql-cross-check.int.test.ts` (sampled amounts through SQL and TypeScript); `supabase/tests/database/money_functions.test.sql`. The golden baskets run through the SQL totals check when the tables exist.
 - **MON-6** `[advisory]` `Halalas`, `BasisPoints`, `Quantity` and every id type are separately branded. Brands are created only by a parser or a constructor function.
   Why: a quantity cannot be passed where money is expected.
   Check: "does not let a quantity, a rate or a plain bigint stand in for money" in `packages/money/src/halalas.test.ts`.

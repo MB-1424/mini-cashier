@@ -6,5 +6,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['packages/money/src/**/*.test.ts'],
+    // The SQL cross-check needs a database; mutation runs use the pure tests only.
+    exclude: ['**/*.int.test.ts'],
   },
 });
