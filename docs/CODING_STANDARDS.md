@@ -165,9 +165,9 @@ Habits from older tutorials are wrong for the versions seen in research (TypeScr
 - **ERR-4** `[advisory]` Database errors are translated in one function: SQLSTATE plus constraint name or raised code maps to a catalogue code. Unknown errors become `INTERNAL` and raise an alert.
   Why: one place to audit. Check: table-driven test covering every named constraint.
 - **ERR-5** `[advisory]` One logger writes one JSON object per line with a stable event name, request id, store, actor, role, device, route, status, duration and error code. No `console.*` in server code.
-  Why: a support case can be traced. Check: `no-console`.
+  Why: a support case can be traced. Check: `no-console`; `apps/web/src/server/logging/logger.test.ts`.
 - **ERR-6** `[fixed O13]` The logger redacts keys matching pin, password, token, secret, authorization, cookie, key, certificate and otp. Request and response bodies are never logged whole.
-  Why: no secret in the logs. Check: unit test that a logged object with those keys is redacted.
+  Why: no secret in the logs. Check: "blanks the value under the key" and "never writes a secret, even when a caller passes one" in `apps/web/src/server/logging/logger.test.ts`.
 - **ERR-7** `[advisory]` Request id: accept `X-Request-Id` when it is a valid UUID, otherwise generate one; return it in the response header and the problem body; pass it to the Postgres function (stored on the audit row) and to the signer.
   Why: end-to-end tracing. Check: integration test.
 - **ERR-8** `[advisory]` Sign-in failures return one code and one message for unknown user, wrong PIN, disabled user and locked account. The real reason is only logged.

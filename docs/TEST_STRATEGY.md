@@ -38,7 +38,7 @@ job in CI (Step 3: it needs the newer SDK from ZATCA's developer portal, see D-1
 | TS-1 | strict flags only in `tsconfig.base.json` | built (`tools/checks/tsconfig-flags.ts`) |
 | TS-2 to TS-9 | ESLint, zero warnings | built (`npm run lint`) |
 | ERR-5 | `no-console` | built |
-| ERR-6 | logger redaction test | Step 2 (with the logger) |
+| ERR-6 | logger redaction test | built (`apps/web/src/server/logging/logger.test.ts`) |
 | SEC-1 | lint ban on `process.env`; secret scan; env example check | built; build-output scan in Step 2 |
 | SEC-4 | lint ban on `Math.random` | built |
 | SEC-9 | lint ban on `dangerouslySetInnerHTML` | built |

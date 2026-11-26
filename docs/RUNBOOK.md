@@ -46,10 +46,29 @@ run `CI=1 npm install` and `CI=1 npm run build`.
 The Node version comes from `engines.node` in `apps/web/package.json` (24.x); Vercel prints a
 notice that this overrides the project setting, which is expected.
 
+### Database certificate authority (D-14)
+
+A hosted deployment does not start without `DATABASE_CA_CERT`. One-time setup per Supabase
+project (the certificate is public, not a secret):
+
+1. Supabase dashboard, the project, Database Settings page, section "SSL Configuration":
+   download the certificate (the file is named like `prod-ca-2021.crt`).
+2. Vercel, project `mini-cashier`, Settings, Environment Variables: add `DATABASE_CA_CERT` with
+   the whole text of that file, from `-----BEGIN CERTIFICATE-----` to
+   `-----END CERTIFICATE-----`, for Production and Preview. Redeploy.
+3. When `/api/health` answers `database: ok`, switch on "Enforce SSL on incoming connections" in
+   the same Supabase section. Existing connections without SSL are closed at once; ours use SSL.
+
+When a health check fails, the server log holds the line `health.database_unreachable` with an
+`errorCode`: `SELF_SIGNED_CERT_IN_CHAIN` or `UNABLE_TO_VERIFY_LEAF_SIGNATURE` means the wrong or
+an incomplete certificate; `ERR_TLS_CERT_ALTNAME_INVALID` means the host in `DATABASE_URL` is not
+the pooler host; `28P01` means a wrong password.
+
 If `/api/health` answers `database: unreachable` on a deployment: check that `DATABASE_URL` is set
 for that environment (Preview as well as Production), that it is the transaction pooler URL
 (port 6543), that a password with special characters is URL-encoded, and that the URL carries no
-`sslmode` parameter (the server sets TLS itself, D-14).
+`sslmode` parameter (the server sets TLS itself, and node-postgres would drop the certificate
+check if the URL carried one, D-14).
 
 ## Procedures still to be written
 

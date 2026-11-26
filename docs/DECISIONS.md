@@ -293,6 +293,19 @@ Future check:     security: must be closed in Step 2 before any real data is sto
 Verified by:      `apps/web/src/server/database/pool-config.test.ts` ("always encrypts the staging
                   connection"); https://node-postgres.com/features/ssl
 Rollback:         not applicable (a temporary state with a fixed end).
+Update 2026-11-26 (step 2): closed in code. A hosted server now refuses to start without
+                  `DATABASE_CA_CERT`, and connects with `ssl: { ca, rejectUnauthorized: true }`,
+                  which checks the certificate chain and the host name. Checked by hand against
+                  the staging pooler with a deliberately wrong password: with Supabase's root CA
+                  the handshake passes and the server answers at the protocol level; without
+                  the CA it fails with `SELF_SIGNED_CERT_IN_CHAIN`; by IP address it fails with
+                  `ERR_TLS_CERT_ALTNAME_INVALID`. The pooler presents `*.pooler.supabase.com`,
+                  signed by "Supabase Intermediate 2021 CA" under "Supabase Root 2021 CA".
+                  Tests: "refuses to start staging without the database certificate authority
+                  (D-14)", "encrypts the staging connection and checks the server certificate
+                  against the given authority". A failed health check now logs the error code.
+                  Active on staging once the owner has added the variable (RUNBOOK); the owner
+                  then switches on "Enforce SSL on incoming connections".
 
 ## D-15 — Working assumptions about the shop (to confirm)            (2026-11-26, step 2)
 Plan said:        Part G: before Step 1 the owner asks the shop about its ZATCA status, revenue,

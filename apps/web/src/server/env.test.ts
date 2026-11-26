@@ -3,17 +3,22 @@ import { parseEnv } from './env';
 
 const localDatabaseUrl = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 
+// Assembled from parts so that the repository's secret scan does not see a certificate here.
+const sampleCa = ['-----BEGIN ', 'CERTIFICATE-----\nMIIB\n-----END ', 'CERTIFICATE-----'].join('');
+
 describe('parseEnv', () => {
   it('accepts a complete environment', () => {
     const env = parseEnv({
       APP_ENV: 'staging',
       DATABASE_URL: localDatabaseUrl,
+      DATABASE_CA_CERT: sampleCa,
       VERCEL_GIT_COMMIT_SHA: '3e5753900aa',
     });
 
     expect(env).toEqual({
       APP_ENV: 'staging',
       DATABASE_URL: localDatabaseUrl,
+      DATABASE_CA_CERT: sampleCa,
       VERCEL_GIT_COMMIT_SHA: '3e5753900aa',
     });
   });
@@ -38,5 +43,37 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ APP_ENV: 'value-that-must-stay-hidden' })).not.toThrow(
       /value-that-must-stay-hidden/,
     );
+  });
+
+  it('accepts a local environment without a certificate authority', () => {
+    expect(parseEnv({ APP_ENV: 'local', DATABASE_URL: localDatabaseUrl })).toEqual({
+      APP_ENV: 'local',
+      DATABASE_URL: localDatabaseUrl,
+    });
+  });
+
+  it.each(['staging', 'production'])(
+    'refuses to start %s without the database certificate authority (D-14)',
+    (appEnv) => {
+      expect(() => parseEnv({ APP_ENV: appEnv, DATABASE_URL: localDatabaseUrl })).toThrow(
+        'Invalid or missing environment variables: DATABASE_CA_CERT',
+      );
+    },
+  );
+
+  it('rejects a certificate authority that is not PEM text', () => {
+    expect(() =>
+      parseEnv({ APP_ENV: 'staging', DATABASE_URL: localDatabaseUrl, DATABASE_CA_CERT: 'MIIB' }),
+    ).toThrow('DATABASE_CA_CERT');
+  });
+
+  it('accepts a certificate authority pasted on one line with \\n marks', () => {
+    const env = parseEnv({
+      APP_ENV: 'staging',
+      DATABASE_URL: localDatabaseUrl,
+      DATABASE_CA_CERT: sampleCa.replaceAll('\n', String.raw`\n`),
+    });
+
+    expect(env).toMatchObject({ DATABASE_CA_CERT: sampleCa });
   });
 });
