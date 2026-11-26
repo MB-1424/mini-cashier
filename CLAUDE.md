@@ -43,13 +43,13 @@ Changing any item here needs the owner's approval first. Enforcement is CI (`gua
 
 Update this block at the end of every work session and at every status change.
 
-- Current step: 2 (not started)
-- Branch: none yet
-- State: todo
-- Next action: wait for the owner to bring the shop answers (plan Part G) and to say that Step 2 starts; then confirm the "Before Step 2" owner tasks, create `step-2-...` from the latest `main`, and record the CI run of the Step 1 merge on `main` in the first Step 2 entry of `docs/PROGRESS.md`
-- Last approved merge: Step 1, approved by the owner on 2026-11-25
-- Owner decisions in force: VAT rule D-13 (fixed); no branch protection, CI and `guard` are the lock (D-9); on the production database the agent never confirms a migration itself (RUNBOOK)
-- Carried into Step 2: CA-verified database TLS (D-14), rounding bound property test (D-13), `attachDatabasePool` (D-8)
+- Current step: 2
+- Branch: `step-2-money-core`
+- State: in progress
+- Next action: follow the plan in the newest `docs/PROGRESS.md` entry (money package, database, write functions, API, test bench, D-14)
+- Last approved merge: Step 1, approved by the owner on 2026-11-25 (merge 68b6d6c, CI run 45665062992 green on `main`)
+- Owner decisions in force: VAT rule D-13 (fixed); no branch protection, CI and `guard` are the lock (D-9); on the production database the agent never confirms a migration itself (RUNBOOK); Step 2 works on the shop assumptions in D-15 until the shop answers arrive
+- To close in this step: D-14 (CA-verified database TLS); reference figures signed by the shop's accountant
 - Blockers: none
 
 ## 4. The six steps
@@ -59,7 +59,7 @@ Status values: `todo`, `in progress`, `awaiting approval`, `merged`. "Build" and
 | Step | Goal | Status | Detail |
 |---|---|---|---|
 | 1 | Guardrails and proofs: a wired project where unverified work cannot pass, plus four spikes | merged (approved 2026-11-25) | Part F, Step 1 |
-| 2 | Money core, database and sale API with a faked signer | todo | Part F, Step 2 |
+| 2 | Money core, database and sale API with a faked signer | in progress | Part F, Step 2 |
 | 3 | ZATCA: sign, QR, report exactly once, credit notes | todo | Part F, Step 3 |
 | 4 | Plain owner web panel | todo | Part F, Step 4 |
 | 5 | Android cashier app: full sale flow, printed | todo | Part F, Step 5 |

@@ -22,6 +22,39 @@ Blockers:  <or "none">
 
 ## Log
 
+## 2026-11-26 — Step 2 — in progress
+Branch:    step-2-money-core
+Plan:      0. Carried from Step 1: the merge commit 68b6d6c on `main` passed CI run 45665062992
+              (seven jobs green, 2026-11-25); the main deployment answered `/api/health` with
+              status ok, database ok and that commit id.
+           1. `packages/money`: integer halalas as branded `bigint`, one rounding function, the VAT
+              rule D-13, refund allocation; unit, property and mutation tests (100% branch
+              coverage, mutation score 85 or more); golden baskets under `tests/golden/` and an
+              Arabic page of reference figures for the shop's accountant.
+           2. Database: tables with named constraints, row level security, a least-privilege
+              server role, immutability triggers, the per-store counter and hash chain, deferred
+              total checks that use the same integer formula as TypeScript, an audit row in every
+              write function; pgTAP for each constraint, trigger and role.
+           3. Write functions, one per operation: create sale, record payment, issue (signer
+              faked behind `ZatcaProvider`), cancel, credit note; idempotency keys stored with
+              the sale.
+           4. API under `/api/v1`: one route wrapper (auth declaration and strict schema), error
+              catalogue and problem responses, logger with redaction, device enrolment, cashier
+              sign-in (Argon2id, lockout), sessions, items and users, sale flow; OpenAPI contract
+              in `packages/contracts` with generated types.
+           5. A bare staging "test bench" page; close D-14 (CA-verified database TLS).
+           6. `docs/OUTCOMES.md`: O1 to O13 each mapped to a named passing test; self-review;
+              end-of-step report; stop.
+Done:      - Branch created from `main` at 68b6d6c; status set to in progress.
+Evidence:  none yet for this step.
+Outcomes:  none yet.
+Decisions: D-15 (working assumptions about the shop, to confirm).
+Owner:     Shop answers are still open; the step works on the assumptions in D-15. The owner
+           will be asked for one action to close D-14 and to take the reference figures to the
+           shop's accountant.
+Next:      `packages/money` and the golden baskets.
+Blockers:  none.
+
 ## 2026-11-25 — Step 1 — merged
 Branch:    step-1-guardrails (deleted after the merge)
 Done:      - The owner checked the Vercel preview of 3e6a8b9: `/api/health` returned status ok,

@@ -293,3 +293,19 @@ Future check:     security: must be closed in Step 2 before any real data is sto
 Verified by:      `apps/web/src/server/database/pool-config.test.ts` ("always encrypts the staging
                   connection"); https://node-postgres.com/features/ssl
 Rollback:         not applicable (a temporary state with a fixed end).
+
+## D-15 — Working assumptions about the shop (to confirm)            (2026-11-26, step 2)
+Plan said:        Part G: before Step 1 the owner asks the shop about its ZATCA status, revenue,
+                  Fatoora login, card provider, and the number of items, cashiers and devices.
+Done instead:     The answers are not here yet. By the owner's instruction of 2026-11-26, Step 2
+                  works on these assumptions, each to be confirmed with the shop:
+                  (1) a small shop: fewer than 200 items, 1 to 2 cashiers, 1 to 2 devices;
+                  (2) shelf prices include 15% VAT; the VAT rule is D-13 (approved and fixed);
+                  (3) card payments stay "Level 0": the app only records that a sale was paid
+                  by card, with the approval reference.
+Why it is better: Not a departure; it lets Step 2 proceed. Nothing in the design depends on the
+                  exact numbers: lists are paginated and limits are configuration.
+Future check:     If an answer differs (for example prices without VAT, or many more items),
+                  stop and review the affected rules with the owner before building further.
+Verified by:      the owner's message of 2026-11-26.
+Rollback:         not applicable.
