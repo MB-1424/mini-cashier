@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   outputFileTracingRoot: repositoryRoot,
   turbopack: { root: repositoryRoot },
+  // The shared workspace packages are TypeScript source; Next.js compiles them with the app.
+  transpilePackages: ['@mini-cashier/contracts', '@mini-cashier/money'],
   headers: () => Promise.resolve([{ source: '/:path*', headers: securityHeaders }]),
 };
 

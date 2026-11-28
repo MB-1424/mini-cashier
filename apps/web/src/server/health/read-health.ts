@@ -33,7 +33,7 @@ async function canReachDatabase(pool: Pick<Pool, 'query'>, logger: Logger): Prom
 
 /** Reports whether the server is up, which build it runs, and whether the database answers. */
 export async function readHealth(
-  env: Env,
+  env: Pick<Env, 'APP_ENV' | 'VERCEL_GIT_COMMIT_SHA'>,
   pool: Pick<Pool, 'query'>,
   logger: Logger,
 ): Promise<Health> {

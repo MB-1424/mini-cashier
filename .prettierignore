@@ -21,3 +21,5 @@ services/
 reports/
 # Generated from tests/golden by tools/accountant-page (a test keeps it in step).
 docs/accountant/
+# Generated from the Zod schemas (npm run contracts); a test keeps it in step.
+packages/contracts/openapi.json

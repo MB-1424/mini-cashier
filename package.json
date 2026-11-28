@@ -49,6 +49,7 @@
     "android:check": "cd spikes/4-hello-receipt && ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug",
     "test:money-coverage": "vitest run --project unit --coverage packages/money",
     "test:mutation": "stryker run",
-    "accountant-page": "node tools/accountant-page/main.ts"
+    "accountant-page": "node tools/accountant-page/main.ts",
+    "contracts": "node tools/contracts/main.ts"
   }
 }

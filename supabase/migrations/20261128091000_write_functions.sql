@@ -815,6 +815,9 @@ begin
     'alreadyIssued', false,
     'invoiceNumber', v_counter.last_number + 1,
     'previousHash', v_counter.last_hash,
+    -- Outcome O1: the issue time is the database's transaction time, the same value the
+    -- document row will store.
+    'issuedAt', to_char(now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
     'kind', 'invoice',
     'seller', jsonb_build_object('name', v_store.name, 'vatNumber', v_store.vat_number),
     'sale', app.sale_json(v_sale.id),
@@ -967,7 +970,10 @@ begin
     'alreadyIssued', false,
     'invoiceNumber', v_counter.last_number + 1,
     'previousHash', v_counter.last_hash,
+    'issuedAt', to_char(now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
     'kind', 'credit_note',
+    'seller', (select jsonb_build_object('name', name, 'vatNumber', vat_number)
+                 from app.stores where id = p_store_id),
     'refersTo', jsonb_build_object('id', v_invoice.id, 'number', v_invoice.invoice_number),
     'vatRateBasisPoints', v_invoice.vat_rate_bp,
     'lines', v_lines);

@@ -12,7 +12,9 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@mini-cashier/contracts": "0.0.0",
+    "@mini-cashier/money": "0.0.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
@@ -24,7 +26,7 @@
     "vitest": "5.1.2"
   },
   "scripts": {
-    "dev": "APP_ENV=local DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres next dev",
+    "dev": "APP_ENV=local DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres?options=-c%20role%3Dapp_server' PIN_PEPPER=local-only-pepper-that-protects-no-real-pin next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",

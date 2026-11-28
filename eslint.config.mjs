@@ -166,6 +166,12 @@ export default defineConfig(
   },
 
   {
+    // TS-8: the one module that makes ids.
+    files: ['apps/web/src/server/ids.ts'],
+    rules: { 'no-restricted-syntax': restrictedSyntax(['randomUuid']) },
+  },
+
+  {
     // Command-line entry points of the repository checks print their report to the terminal.
     files: ['tools/**/main.ts', 'spikes/**/main.ts'],
     rules: { 'no-console': 'off' },
