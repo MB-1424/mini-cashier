@@ -440,3 +440,33 @@ Verified by:      pgTAP 265 tests; API integration tests as `app_server`;
                   https://www.postgresql.org/docs/17/sql-alterdefaultprivileges.html;
                   https://vercel.com/kb/guide/connection-pooling-with-functions
 Rollback:         not applicable.
+
+## D-20 — Owner answers at the Step 2 approval; DATABASE_URL builder            (2026-11-28, step 2)
+Plan said:        SEC-3: decide PIN length with the owner in Step 2; D-17 asked the owner to
+                  confirm the PIN length and that the owner routes come in Step 4.
+Done instead:     (1) The owner approved PINs of 4 to 8 digits (D-17 item 2 is no longer an
+                  assumption) and the owner routes for items, users, devices and refunds in
+                  Step 4 with the owner sign-in (D-17 item 6).
+                  (2) Lesson from the staging setup: a password with special characters broke
+                  the hand-built `DATABASE_URL`, and pasting into a terminal prompt failed.
+                  New script `npm run database-url` (`tools/database-url/`): reads the password
+                  from the macOS clipboard, percent-encodes it into the Transaction pooler string
+                  (which must still hold `[YOUR-PASSWORD]`, so no secret reaches the shell
+                  history), connects with verified TLS as the server does, checks the role is
+                  `app_server`, and only then copies the URL. It prints no secret. `pg` and
+                  `@types/pg` 8.23.1 are now declared at the root too, where the tools and
+                  spike 3 import them (same versions as `apps/web`).
+                  (3) The owner checked on the Preview deployment of 348ebbc: `/api/health`
+                  database ok as `app_server` with `DATABASE_CA_CERT`, still ok with "Enforce SSL
+                  on incoming connections" on (D-14 is closed on staging); the bench sale
+                  3 × 50.00 gave 15000 / 13043 / 1956 / 1 / 15000; a double confirm gave two
+                  identical 201 answers with invoice number 2; paying a cancelled sale gave
+                  SALE_NOT_OPEN.
+Why it is better: The URL is built and proven by a connection before it is pasted anywhere.
+Future check:     security: no test yet proves that `/bench` answers 404 on the production
+                  deployment; it goes in the first entry of Step 3 (owner request). The
+                  accountant has not signed the reference figures; they stay "not final".
+Verified by:      tests in `tools/database-url/build-url.test.ts`; a run against the staging
+                  pooler with a wrong certificate and a dummy password answered
+                  SELF_SIGNED_CERT_IN_CHAIN and printed nothing secret.
+Rollback:         remove the script; the RUNBOOK steps by hand still apply.

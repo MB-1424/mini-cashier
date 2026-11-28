@@ -43,13 +43,13 @@ Changing any item here needs the owner's approval first. Enforcement is CI (`gua
 
 Update this block at the end of every work session and at every status change.
 
-- Current step: 2
-- Branch: `step-2-money-core`
-- State: awaiting approval
-- Next action: wait for the owner's "تمام" or "go" to the Step 2 report; then re-run every check, record the merge, merge into `main`, confirm `main` is green and delete the branch. Do not start Step 3 before that
-- Last approved merge: Step 1, approved by the owner on 2026-11-25 (merge 68b6d6c, CI run 45665062992 green on `main`)
-- Owner decisions in force: VAT rule D-13 (fixed); no branch protection, CI and `guard` are the lock (D-9); on the production database the agent never confirms a migration itself (RUNBOOK); Step 2 works on the shop assumptions in D-15 until the shop answers arrive
-- Open owner items: staging settings (RUNBOOK "Staging settings for Step 2"); try the bench; the accountant signs `docs/accountant/reference-figures-ar.html`; PIN length and owner routes in Step 4 (D-17); shop answers
+- Current step: 3 (not started)
+- Branch: none yet
+- State: todo
+- Next action: wait for the owner to bring the shop answers and to say that Step 3 starts; then confirm the "Before Step 3" owner tasks (plan Part G), create `step-3-...` from the latest `main`, and in the first Step 3 entry record the CI run of the Step 2 merge on `main` and add the test that `/bench` answers 404 on production (owner request)
+- Last approved merge: Step 2, approved by the owner on 2026-11-28
+- Owner decisions in force: VAT rule D-13 (fixed); no branch protection, CI and `guard` are the lock (D-9); on the production database the agent never confirms a migration itself (RUNBOOK); shop assumptions D-15 until the shop answers arrive; PINs of 4 to 8 digits and owner routes in Step 4 (D-20)
+- Open owner items: the accountant signs `docs/accountant/reference-figures-ar.html` (figures stay "not final" until then); shop answers; "Before Step 3" tasks in plan Part G
 - Blockers: none
 
 ## 4. The six steps
@@ -59,7 +59,7 @@ Status values: `todo`, `in progress`, `awaiting approval`, `merged`. "Build" and
 | Step | Goal | Status | Detail |
 |---|---|---|---|
 | 1 | Guardrails and proofs: a wired project where unverified work cannot pass, plus four spikes | merged (approved 2026-11-25) | Part F, Step 1 |
-| 2 | Money core, database and sale API with a faked signer | awaiting approval | Part F, Step 2 |
+| 2 | Money core, database and sale API with a faked signer | merged (approved 2026-11-28) | Part F, Step 2 |
 | 3 | ZATCA: sign, QR, report exactly once, credit notes | todo | Part F, Step 3 |
 | 4 | Plain owner web panel | todo | Part F, Step 4 |
 | 5 | Android cashier app: full sale flow, printed | todo | Part F, Step 5 |
@@ -123,6 +123,7 @@ Keep this table current when a command changes.
 | Repository checks (secrets, env example, tsconfig, pins, outcomes map) | `npm run check:repo` |
 | Web build as the host does it (CI job `host-build`; not part of `npm run check`) | in a clean clone, inside `apps/web`: `CI=1 npm install`, then `CI=1 npm run build`. Anything the web build needs must be declared in `apps/web/package.json` |
 | Start the app locally | `npm run db:start`, then `npm run dev` (http://localhost:3000, health at `/api/health`, test bench at `/bench` with the token in `apps/web/src/server/local-settings.ts`) |
+| Build `DATABASE_URL` for Vercel (macOS; password from the clipboard, never printed) | `npm run database-url -- --ca <certificate file> '<Transaction pooler string>'` (RUNBOOK "Building DATABASE_URL") |
 | Regenerate generated files | `npm run contracts` (OpenAPI from the Zod schemas); `npm run accountant-page` (the accountant's page from the golden files) |
 
 ## 8. Stop and ask the owner when

@@ -2,7 +2,7 @@
 
 What changed for the people who use the system. One section per merged step.
 
-## Unreleased — Step 2: money core, database and sale API
+## Step 2: money core, database and sale API (merged 2026-11-28)
 
 - The server prices every sale with the approved VAT rule; the handheld sends only items and
   quantities.

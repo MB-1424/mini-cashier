@@ -59,14 +59,42 @@ of `ALTER ROLE ... PASSWORD`).
    twice. psql sends only its SCRAM hash. Type `\q` to leave.
 2. **`DATABASE_URL` in Vercel** (Production and Preview): the Transaction pooler string from
    Supabase, Connect, with the user changed from `postgres.<project-ref>` to
-   `app_server.<project-ref>` and the new password in place of `[YOUR-PASSWORD]`.
-   No `sslmode` in the string.
+   `app_server.<project-ref>` and the new password, percent-encoded, in place of
+   `[YOUR-PASSWORD]`. No `sslmode` in the string. Build it with the script in "Building
+   DATABASE_URL" below rather than by hand.
 3. **`PIN_PEPPER` in Vercel** (Production and Preview): at least 32 random characters from the
    password manager. Never change it later: every stored PIN would stop working.
 4. **`DATABASE_CA_CERT` in Vercel**: see the next section.
 5. **`BENCH_SETUP_TOKEN` in Vercel** (Preview only, never Production): at least 24 random
    characters. It is typed into the bench page's setup box.
 6. Redeploy the preview; `/api/health` must answer `database: ok`.
+
+### Building DATABASE_URL (passwords with special characters)
+
+Lesson from the Step 2 staging setup (2026-11-28): the `app_server` password had special
+characters, so the URL with the raw password in it was rejected, and pasting the password into
+a terminal prompt failed as well. Inside a URL, characters such as `@ : / ? # % [ ] &` must be
+percent-encoded. The script `npm run database-url` does this and never prints the secret.
+
+1. Supabase, the project, Connect: copy the **Transaction pooler** string (port 6543). Keep it
+   as Supabase shows it, still holding the text `[YOUR-PASSWORD]`; never type the password
+   into a command, because the shell keeps a history.
+2. Download the certificate as in "Database certificate authority" below (step 1).
+3. In the password manager, copy the `app_server` password to the clipboard.
+4. In a terminal at the repository root (macOS):
+   `npm run database-url -- --ca <path to the certificate file> '<the string from step 1>'`
+   (the single quotes are needed).
+5. The script reads the password from the clipboard, changes the user to
+   `app_server.<project-ref>`, encodes the password, connects with verified TLS exactly as the
+   server does, and checks that it is connected as `app_server`. Only then does it put the
+   finished URL on the clipboard. It prints the user, host and port, never the password or the URL.
+   On a failure it copies nothing and prints the reason (for example `28P01`, wrong password).
+6. Paste the clipboard into Vercel as `DATABASE_URL`, then copy something harmless so that the
+   clipboard no longer holds the password.
+
+The script refuses, with a message, a string that already contains a password, the Session
+pooler or a direct host, an `sslmode` parameter, a clipboard that holds a URL or more than one
+line, and text shorter than 12 characters. Code: `tools/database-url/`.
 
 ### Test bench (staging)
 

@@ -22,6 +22,34 @@ Blockers:  <or "none">
 
 ## Log
 
+## 2026-11-28 — Step 2 — merged
+Branch:    step-2-money-core (deleted after the merge)
+Done:      - The owner checked the Preview deployment of 348ebbc: `/api/health` status ok,
+             environment staging, database ok as `app_server` with `DATABASE_CA_CERT`, still ok
+             with "Enforce SSL on incoming connections" on; bench sale 3 × 50.00 gave 15000 /
+             13043 / 1956 / 1 / 15000; a double confirm gave two identical 201 answers (invoice
+             number 2); paying a cancelled sale gave SALE_NOT_OPEN.
+           - Owner answers recorded (D-20): PINs of 4 to 8 digits; owner routes in Step 4.
+           - Owner's lesson: `npm run database-url` builds `DATABASE_URL` from the clipboard with
+             the password percent-encoded, tests the connection, copies it, prints no secret
+             (RUNBOOK "Building DATABASE_URL", D-20).
+           - Every check re-run on the latest branch state; status set to `merged`; merged into
+             `main` with a merge commit.
+Evidence:  in the report to the owner (the full `npm run check` on the branch and the CI runs).
+           The CI run on `main` after the merge is recorded in the first entry of Step 3
+           (no commit goes directly to `main`).
+Outcomes:  O1 to O13 proven (see `docs/OUTCOMES.md`); O12 device side in Step 5; O14, O15 in Step 3.
+Decisions: D-20. Step 2 decisions: D-14 (closed on staging), D-15 to D-20.
+Owner:     Approved with "تمام" on 2026-11-28. Brings the shop answers; the accountant signs the
+           reference figures (not final until then).
+Next:      Step 3 is not started. It starts only when the owner says so, from the latest `main`.
+Carried:   to Step 3 (first entry): CI run of the Step 2 merge on `main`; a test that `/bench`
+           answers 404 on production (the gate is `isBenchEnabled`: off when APP_ENV is
+           production or BENCH_SETUP_TOKEN is not set); the newer ZATCA SDK in CI (D-12); pooler
+           check during the signer call (D-8). To Step 4: owner routes, trivial-PIN rejection
+           (D-17). To Step 6: rate limiting (SEC-6), Argon2 benchmark on Vercel (SEC-2).
+Blockers:  none.
+
 ## 2026-11-28 — Step 2 — awaiting approval
 Branch:    step-2-money-core
 Done:      - Database: role `app_server`, tables with 110 named constraints, immutability of issued

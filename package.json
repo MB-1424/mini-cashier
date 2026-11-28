@@ -16,11 +16,13 @@
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
     "@vitest/coverage-v8": "5.1.2",
     "@vitest/eslint-plugin": "1.6.28",
     "eslint": "10.15.0",
     "fast-check": "4.11.0",
     "globals": "17.14.0",
+    "pg": "8.23.1",
     "prettier": "3.10.1",
     "supabase": "3.4.0",
     "typescript": "6.0.3",
@@ -50,6 +52,7 @@
     "test:money-coverage": "vitest run --project unit --coverage packages/money",
     "test:mutation": "stryker run",
     "accountant-page": "node tools/accountant-page/main.ts",
-    "contracts": "node tools/contracts/main.ts"
+    "contracts": "node tools/contracts/main.ts",
+    "database-url": "node tools/database-url/main.ts"
   }
 }
