@@ -6,3 +6,4 @@
 export const localDatabaseUrl =
   'postgresql://postgres:postgres@127.0.0.1:54322/postgres?options=-c%20role%3Dapp_server';
 export const localPinPepper = 'local-only-pepper-that-protects-no-real-pin';
+export const localBenchToken = 'local-bench-token-that-opens-nothing-real';

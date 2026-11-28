@@ -166,8 +166,9 @@ export default defineConfig(
   },
 
   {
-    // TS-8: the one module that makes ids.
-    files: ['apps/web/src/server/ids.ts'],
+    // TS-8: the one module that makes ids, and the bench's browser helper, which makes an
+    // Idempotency-Key per action as a handheld does.
+    files: ['apps/web/src/server/ids.ts', 'apps/web/src/app/bench/bench-api.ts'],
     rules: { 'no-restricted-syntax': restrictedSyntax(['randomUuid']) },
   },
 

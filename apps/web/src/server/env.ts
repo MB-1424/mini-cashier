@@ -20,6 +20,11 @@ const envSchema = z.object({
     .optional(),
   /** Secret. The pepper mixed into every PIN hash (SEC-2); at least 32 characters. */
   PIN_PEPPER: z.string().min(32),
+  /**
+   * Secret, staging only. Unlocks the test bench's setup button (plan F, Step 2). When it is
+   * not set, and always in production, the bench does not exist.
+   */
+  BENCH_SETUP_TOKEN: z.string().min(24).optional(),
   /** Set by the host at build time; shown by `/api/health` so a deploy can be identified. */
   VERCEL_GIT_COMMIT_SHA: z
     .string()
@@ -30,6 +35,7 @@ const envSchema = z.object({
 interface SharedEnv {
   readonly DATABASE_URL: string;
   readonly PIN_PEPPER: string;
+  readonly BENCH_SETUP_TOKEN?: string;
   readonly VERCEL_GIT_COMMIT_SHA?: string;
 }
 
@@ -60,16 +66,24 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
     DATABASE_URL: source.DATABASE_URL,
     DATABASE_CA_CERT: source.DATABASE_CA_CERT,
     PIN_PEPPER: source.PIN_PEPPER,
+    BENCH_SETUP_TOKEN: source.BENCH_SETUP_TOKEN,
     VERCEL_GIT_COMMIT_SHA: source.VERCEL_GIT_COMMIT_SHA,
   });
   if (!result.success) {
     throw invalid([...new Set(result.error.issues.map((issue) => issue.path.join('.')))]);
   }
-  const { APP_ENV, DATABASE_URL, DATABASE_CA_CERT, PIN_PEPPER, VERCEL_GIT_COMMIT_SHA } =
-    result.data;
+  const {
+    APP_ENV,
+    DATABASE_URL,
+    DATABASE_CA_CERT,
+    PIN_PEPPER,
+    BENCH_SETUP_TOKEN,
+    VERCEL_GIT_COMMIT_SHA,
+  } = result.data;
   const shared: SharedEnv = {
     DATABASE_URL,
     PIN_PEPPER,
+    ...(BENCH_SETUP_TOKEN === undefined ? {} : { BENCH_SETUP_TOKEN }),
     ...(VERCEL_GIT_COMMIT_SHA === undefined ? {} : { VERCEL_GIT_COMMIT_SHA }),
   };
   if (APP_ENV === 'local') {
