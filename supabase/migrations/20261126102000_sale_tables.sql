@@ -96,7 +96,7 @@ create table app.sale_lines (
     check (net_with_vat_halalas = net_halalas + vat_halalas)
 );
 
-create index sale_lines_store_id_sale_id_idx on app.sale_lines (store_id, sale_id);
+create index sale_lines_store_id_sale_id_vat_rate_bp_idx on app.sale_lines (store_id, sale_id, vat_rate_bp);
 create index sale_lines_store_id_item_id_idx on app.sale_lines (store_id, item_id);
 
 -- A payment for a sale (plan E8). It is stored as pending before any provider is asked, and

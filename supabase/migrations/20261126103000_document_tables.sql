@@ -98,8 +98,9 @@ create table app.documents (
 
 -- Outcome O8: a sale has at most one invoice.
 create unique index documents_sale_id_key on app.documents (sale_id) where kind = 'invoice';
-create index documents_store_id_refers_to_document_id_idx
-  on app.documents (store_id, refers_to_document_id);
+create index documents_store_id_sale_id_idx on app.documents (store_id, sale_id);
+create index documents_store_id_refers_to_document_id_refers_to_kind_idx
+  on app.documents (store_id, refers_to_document_id, refers_to_kind);
 create index documents_store_id_issued_by_idx on app.documents (store_id, issued_by);
 create index documents_store_id_device_id_idx on app.documents (store_id, device_id);
 create index documents_store_id_issued_at_idx on app.documents (store_id, issued_at);
@@ -167,7 +168,10 @@ create table app.document_lines (
     check (net_with_vat_halalas = net_halalas + vat_halalas)
 );
 
-create index document_lines_store_id_document_id_idx on app.document_lines (store_id, document_id);
+create index document_lines_store_id_document_id_kind_vat_rate_bp_idx
+  on app.document_lines (store_id, document_id, kind, vat_rate_bp);
+create index document_lines_invoice_line_id_sold_idx
+  on app.document_lines (invoice_line_id, sold_quantity, sold_net_halalas, unit_price_halalas);
 
 -- One row per issued document: where it stands with ZATCA (plan E5). Step 3 drains it.
 create table app.zatca_outbox (
@@ -189,6 +193,7 @@ create table app.zatca_outbox (
     check (last_error_code is null or char_length(last_error_code) between 1 and 100)
 );
 
+create index zatca_outbox_store_id_document_id_idx on app.zatca_outbox (store_id, document_id);
 create index zatca_outbox_store_id_state_next_attempt_at_idx
   on app.zatca_outbox (store_id, state, next_attempt_at);
 

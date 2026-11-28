@@ -1,4 +1,5 @@
 import { checkApiCache } from './api-cache.ts';
+import { checkDatabaseCoverage } from './database-coverage.ts';
 import type { RepoCheck } from './check.ts';
 import { checkEnvExample } from './env-example.ts';
 import { checkFileNames } from './file-names.ts';
@@ -17,6 +18,7 @@ export const allChecks: readonly RepoCheck[] = [
   checkPinnedVersions,
   checkApiCache,
   checkMigrations,
+  checkDatabaseCoverage,
   checkMoneyPurity,
   checkOutcomes,
   checkFileNames,

@@ -32,62 +32,62 @@ set constraints all deferred;
 
 -- ------------------------------------------------------ DB-6 (O5): issued rows never change
 select throws_ok(format($$update app.documents set payable_halalas = 1 where id = %L$$, :'invoice_id'),
-  'MC010', null, 'an issued document cannot be updated');
+  'MC010', null, 'an issued document cannot be updated [documents_reject_update_delete]');
 select throws_ok(format($$delete from app.documents where id = %L$$, :'invoice_id'),
-  'MC010', null, 'an issued document cannot be deleted');
-select throws_ok('truncate app.documents cascade', 'MC010', null, 'documents cannot be truncated');
+  'MC010', null, 'an issued document cannot be deleted [documents_reject_update_delete]');
+select throws_ok('truncate app.documents cascade', 'MC010', null, 'documents cannot be truncated [documents_reject_truncate]');
 select throws_ok(format($$update app.document_lines set quantity = 1 where id = %L$$, :'invoice_line_id'),
-  'MC010', null, 'a document line cannot be updated');
+  'MC010', null, 'a document line cannot be updated [document_lines_reject_update_delete]');
 select throws_ok(format($$delete from app.document_lines where id = %L$$, :'invoice_line_id'),
-  'MC010', null, 'a document line cannot be deleted');
+  'MC010', null, 'a document line cannot be deleted [document_lines_reject_update_delete]');
 select throws_ok('truncate app.document_lines cascade', 'MC010', null,
-  'document lines cannot be truncated');
+  'document lines cannot be truncated [document_lines_reject_truncate]');
 select throws_ok(format($$update app.sale_lines set quantity = 1 where sale_id = %L$$, :'sale_id'),
-  'MC010', null, 'a sale line cannot be updated');
+  'MC010', null, 'a sale line cannot be updated [sale_lines_reject_update_delete]');
 select throws_ok(format($$delete from app.sale_lines where sale_id = %L$$, :'sale_id'),
-  'MC010', null, 'a sale line cannot be deleted');
-select throws_ok('truncate app.sale_lines cascade', 'MC010', null, 'sale lines cannot be truncated');
+  'MC010', null, 'a sale line cannot be deleted [sale_lines_reject_update_delete]');
+select throws_ok('truncate app.sale_lines cascade', 'MC010', null, 'sale lines cannot be truncated [sale_lines_reject_truncate]');
 insert into app.zatca_submissions (store_id, document_id, outcome)
   values (:'store_id', :'invoice_id', 'reported');
 select throws_ok('update app.zatca_submissions set outcome = ''rejected''', 'MC010', null,
-  'a ZATCA submission cannot be updated');
+  'a ZATCA submission cannot be updated [zatca_submissions_reject_update_delete]');
 select throws_ok('delete from app.zatca_submissions', 'MC010', null,
-  'a ZATCA submission cannot be deleted');
+  'a ZATCA submission cannot be deleted [zatca_submissions_reject_update_delete]');
 select throws_ok('truncate app.zatca_submissions cascade', 'MC010', null,
-  'ZATCA submissions cannot be truncated');
+  'ZATCA submissions cannot be truncated [zatca_submissions_reject_truncate]');
 select throws_ok('update app.audit_log set action = ''x.y''', 'MC010', null,
-  'an audit row cannot be updated');
-select throws_ok('delete from app.audit_log', 'MC010', null, 'an audit row cannot be deleted');
-select throws_ok('truncate app.audit_log cascade', 'MC010', null, 'the audit log cannot be truncated');
+  'an audit row cannot be updated [audit_log_reject_update_delete]');
+select throws_ok('delete from app.audit_log', 'MC010', null, 'an audit row cannot be deleted [audit_log_reject_update_delete]');
+select throws_ok('truncate app.audit_log cascade', 'MC010', null, 'the audit log cannot be truncated [audit_log_reject_truncate]');
 select throws_ok('update app.idempotency_keys set response_status = 500', 'MC010', null,
-  'a stored idempotent response cannot be updated');
+  'a stored idempotent response cannot be updated [idempotency_keys_reject_update_delete]');
 select throws_ok('delete from app.idempotency_keys', 'MC010', null,
-  'an idempotency key cannot be deleted (keys are never pruned)');
+  'an idempotency key cannot be deleted (keys are never pruned) [idempotency_keys_reject_update_delete]');
 select throws_ok('truncate app.idempotency_keys cascade', 'MC010', null,
-  'idempotency keys cannot be truncated');
+  'idempotency keys cannot be truncated [idempotency_keys_reject_truncate]');
 select throws_ok(format($$delete from app.sales where id = %L$$, :'sale_id'), 'MC010', null,
-  'a sale cannot be deleted');
-select throws_ok('truncate app.sales cascade', 'MC010', null, 'sales cannot be truncated');
+  'a sale cannot be deleted [sales_reject_delete]');
+select throws_ok('truncate app.sales cascade', 'MC010', null, 'sales cannot be truncated [sales_reject_truncate]');
 select throws_ok(format($$delete from app.payments where id = %L$$, :'payment_id'), 'MC010', null,
-  'a payment cannot be deleted');
-select throws_ok('truncate app.payments cascade', 'MC010', null, 'payments cannot be truncated');
+  'a payment cannot be deleted [payments_reject_delete]');
+select throws_ok('truncate app.payments cascade', 'MC010', null, 'payments cannot be truncated [payments_reject_truncate]');
 select throws_ok(format($$delete from app.invoice_counters where store_id = %L$$, :'store_id'),
-  'MC010', null, 'the counter cannot be deleted');
+  'MC010', null, 'the counter cannot be deleted [invoice_counters_reject_delete]');
 select throws_ok('truncate app.invoice_counters cascade', 'MC010', null,
-  'counters cannot be truncated');
+  'counters cannot be truncated [invoice_counters_reject_truncate]');
 select throws_ok(format($$delete from app.zatca_outbox where document_id = %L$$, :'invoice_id'),
-  'MC010', null, 'an outbox row cannot be deleted');
-select throws_ok('truncate app.zatca_outbox cascade', 'MC010', null, 'the outbox cannot be truncated');
+  'MC010', null, 'an outbox row cannot be deleted [zatca_outbox_reject_delete]');
+select throws_ok('truncate app.zatca_outbox cascade', 'MC010', null, 'the outbox cannot be truncated [zatca_outbox_reject_truncate]');
 
 -- ---------------------------------------------- a sale and a payment move only forward
 select throws_ok(format($$update app.sales set net_halalas = 1 where id = %L$$, :'sale_id'),
-  'MC011', null, 'a sale''s amounts cannot change after it is written');
+  'MC011', null, 'a sale''s amounts cannot change after it is written [sales_guard_update]');
 select throws_ok(format($$update app.sales set status = 'open' where id = %L$$, :'sale_id'),
-  'MC011', null, 'a paid sale cannot go back to open');
+  'MC011', null, 'a paid sale cannot go back to open [sales_guard_update]');
 select throws_ok(format($$update app.payments set amount_halalas = 1 where id = %L$$, :'payment_id'),
-  'MC012', null, 'a payment amount cannot change');
+  'MC012', null, 'a payment amount cannot change [payments_guard_update]');
 select throws_ok(format($$update app.payments set state = 'pending', resolved_at = null where id = %L$$, :'payment_id'),
-  'MC012', null, 'an approved payment cannot go back to pending');
+  'MC012', null, 'an approved payment cannot go back to pending [payments_guard_update]');
 
 -- --------------------------------------------- totals and links re-checked at commit (DB-1)
 create function pg_temp.sale_without_lines() returns void language plpgsql as $$
@@ -100,7 +100,7 @@ begin
 end;
 $$;
 select throws_ok('select pg_temp.sale_without_lines()', 'MC013', null,
-  'a sale whose totals do not match its lines cannot be committed (O3)');
+  'a sale whose totals do not match its lines cannot be committed (O3) [sales_check_at_commit, sale_lines_check_at_commit]');
 
 create function pg_temp.paid_without_invoice() returns void language plpgsql as $$
 declare
@@ -115,7 +115,7 @@ end;
 $$;
 select set_config('fixture.three_at_50', :'three_at_50', true);
 select throws_ok('select pg_temp.paid_without_invoice()', 'MC014', null,
-  'a sale cannot be paid without an approved payment and an invoice (O8)');
+  'a sale cannot be paid without an approved payment and an invoice (O8) [sales_check_at_commit, payments_check_at_commit]');
 
 create function pg_temp.invoice_for_open_sale() returns void language plpgsql as $$
 declare
@@ -145,7 +145,7 @@ end;
 $$;
 -- The sale's own check runs first and refuses the pair (MC014); either check would.
 select throws_ok('select pg_temp.invoice_for_open_sale()', 'MC014', null,
-  'an invoice cannot exist for a sale that is not paid (O8)');
+  'an invoice cannot exist for a sale that is not paid (O8) [documents_check_at_commit]');
 
 create function pg_temp.credit_note(p_line_id bigint, p_already integer, p_number integer)
 returns void language plpgsql as $$
@@ -184,7 +184,7 @@ begin
 end;
 $$;
 select throws_ok(format('select pg_temp.credit_note(%s, 0, 3)', :'other_invoice_line_id'),
-  'MC016', null, 'a credit note cannot return units of another invoice (O10)');
+  'MC016', null, 'a credit note cannot return units of another invoice (O10) [document_lines_check_at_commit]');
 select throws_ok(format('select pg_temp.credit_note(%s, 1, 3)', :'invoice_line_id'),
   'MC016', null, 'a credit note cannot skip units that were never returned (O10)');
 select lives_ok(format('select pg_temp.credit_note(%s, 0, 3)', :'invoice_line_id'),
@@ -193,7 +193,7 @@ set constraints all deferred;
 
 select throws_ok(
   format($$update app.invoice_counters set last_number = 9 where store_id = %L; set constraints all immediate$$, :'store_id'),
-  'MC017', null, 'the counter cannot move away from the documents it numbered (O6)');
+  'MC017', null, 'the counter cannot move away from the documents it numbered (O6) [invoice_counters_check_at_commit]');
 
 create function pg_temp.document_missing_a_line() returns void language plpgsql as $$
 declare
@@ -219,7 +219,7 @@ begin
 end;
 $$;
 select throws_ok('select pg_temp.document_missing_a_line()', 'MC015', null,
-  'a document whose line count does not match its lines cannot be committed (O3)');
+  'a document whose line count does not match its lines cannot be committed (O3) [documents_check_at_commit]');
 
 create function pg_temp.broken_chain() returns void language plpgsql as $$
 declare
