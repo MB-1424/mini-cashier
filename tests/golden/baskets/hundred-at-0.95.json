@@ -1,0 +1,28 @@
+{
+  "name": "hundred-at-0.95",
+  "title": "100 × 0.95",
+  "titleAr": "100 حبة بسعر 0.95",
+  "vatRateBasisPoints": 1500,
+  "lines": [
+    {
+      "name": "Item at 0.95",
+      "unitPriceHalalas": 95,
+      "quantity": 100
+    }
+  ],
+  "expected": {
+    "lines": [
+      {
+        "grossHalalas": 9500,
+        "netHalalas": 8261,
+        "vatHalalas": 1239,
+        "netWithVatHalalas": 9500
+      }
+    ],
+    "netHalalas": 8261,
+    "vatHalalas": 1239,
+    "totalWithVatHalalas": 9500,
+    "roundingHalalas": 0,
+    "payableHalalas": 9500
+  }
+}

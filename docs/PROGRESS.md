@@ -22,6 +22,127 @@ Blockers:  <or "none">
 
 ## Log
 
+## 2026-11-28 — Step 2 — merged
+Branch:    step-2-money-core (deleted after the merge)
+Done:      - The owner checked the Preview deployment of 348ebbc: `/api/health` status ok,
+             environment staging, database ok as `app_server` with `DATABASE_CA_CERT`, still ok
+             with "Enforce SSL on incoming connections" on; bench sale 3 × 50.00 gave 15000 /
+             13043 / 1956 / 1 / 15000; a double confirm gave two identical 201 answers (invoice
+             number 2); paying a cancelled sale gave SALE_NOT_OPEN.
+           - Owner answers recorded (D-20): PINs of 4 to 8 digits; owner routes in Step 4.
+           - Owner's lesson: `npm run database-url` builds `DATABASE_URL` from the clipboard with
+             the password percent-encoded, tests the connection, copies it, prints no secret
+             (RUNBOOK "Building DATABASE_URL", D-20).
+           - Every check re-run on the latest branch state; status set to `merged`; merged into
+             `main` with a merge commit.
+Evidence:  in the report to the owner (the full `npm run check` on the branch and the CI runs).
+           The CI run on `main` after the merge is recorded in the first entry of Step 3
+           (no commit goes directly to `main`).
+Outcomes:  O1 to O13 proven (see `docs/OUTCOMES.md`); O12 device side in Step 5; O14, O15 in Step 3.
+Decisions: D-20. Step 2 decisions: D-14 (closed on staging), D-15 to D-20.
+Owner:     Approved with "تمام" on 2026-11-28. Brings the shop answers; the accountant signs the
+           reference figures (not final until then).
+Next:      Step 3 is not started. It starts only when the owner says so, from the latest `main`.
+Carried:   to Step 3 (first entry): CI run of the Step 2 merge on `main`; a test that `/bench`
+           answers 404 on production (the gate is `isBenchEnabled`: off when APP_ENV is
+           production or BENCH_SETUP_TOKEN is not set); the newer ZATCA SDK in CI (D-12); pooler
+           check during the signer call (D-8). To Step 4: owner routes, trivial-PIN rejection
+           (D-17). To Step 6: rate limiting (SEC-6), Argon2 benchmark on Vercel (SEC-2).
+Blockers:  none.
+
+## 2026-11-28 — Step 2 — awaiting approval
+Branch:    step-2-money-core
+Done:      - Database: role `app_server`, tables with 110 named constraints, immutability of issued
+             rows, commit-time checks (totals, paid = payment = invoice, refunds, counter and
+             hash chain), one write function per operation with its audit row (D-19).
+           - API `/api/v1` for the handheld: enrol, sign in and out, items, create, read, confirm
+             (pay and issue under the counter lock) and cancel a sale; one route wrapper, error
+             catalogue in Arabic, logger with redaction; owner management as database and
+             feature functions, routes in Step 4 (D-17). Contract in Zod, OpenAPI generated (D-18).
+           - Staging test bench `/bench` (staging and local only).
+           - Staging database: all migrations up to 20261128092000 applied.
+           - Guardrails added: every database constraint and trigger is named in a test; the
+             catalogue test caught functions left executable by PUBLIC (fixed); the role test
+             caught six unindexed foreign keys (fixed).
+           - `docs/OUTCOMES.md`: O1 to O13 mapped to named passing tests.
+Evidence:  in the report to the owner (the full `npm run check` and the CI run of the last commit).
+Outcomes:  O1 to O13 proven (see `docs/OUTCOMES.md`); O12 device side in Step 5.
+Decisions: D-15 shop assumptions; D-16 money package; D-17 API and authentication; D-18 contract;
+           D-19 database design; D-14 closed in code, waiting for the owner's settings.
+Owner:     (1) staging settings in RUNBOOK "Staging settings for Step 2" (app_server password,
+           DATABASE_URL, PIN_PEPPER, DATABASE_CA_CERT, BENCH_SETUP_TOKEN, Enforce SSL);
+           (2) try sell, double-submit and cancel on the bench; (3) take
+           `docs/accountant/reference-figures-ar.html` to the shop's accountant;
+           (4) answer: PIN length (D-17), owner routes in Step 4 (D-17); (5) shop answers.
+Next:      Wait for "تمام". No merge before.
+Blockers:  none for the review; the owner's staging settings for the bench.
+
+## 2026-11-26 — Step 2 — in progress (end of first session)
+Branch:    step-2-money-core
+Done:      - Plan item 1, complete: `packages/money` (branded bigint amounts, one rounding function,
+             VAT rule D-13, refund allocation, rounding bound), golden baskets and refunds under
+             `tests/golden/` (calculated independently), the accountant's page
+             `docs/accountant/reference-figures-ar.html` (generated from the golden files).
+           - Guardrails: lint ban on amount arithmetic outside the package; purity check; coverage
+             and mutation thresholds in `npm run check` and in CI.
+           - Plan item 2, started: the SQL money formulas (`app.divide_half_up`, `net_of_gross`,
+             `vat_of_net`, `max_rounding_for`, `allocated_slice`) with pgTAP tests, and a
+             cross-check that sends 2011 sampled amounts through SQL and TypeScript (MON-5).
+           - Plan item 5, D-14: closed in code and verified against the staging pooler; a hosted
+             server now needs `DATABASE_CA_CERT`. The logger with redaction (ERR-5, ERR-6).
+           - The guard check rejected an edit of `tests/golden/README.md` (a file already on
+             `main`); the file was restored and the text moved to `docs/accountant/README.md`.
+Evidence:  `JAVA_HOME=/opt/homebrew/opt/openjdk@17 npm run check` (all passed, 0 failed): guard passed;
+           format passed; lint 0 problems; typecheck passed; repository checks passed (205 files);
+           unit 307 passed; money coverage 100% (statements, branches, functions, lines);
+           mutation score 100 (144 of 144 killed); pgTAP 39 passed; integration 13 passed;
+           end-to-end 3 passed; signer 4 passed; android 4 passed.
+           CI on 5a4e3ac: seven jobs green. CI for the last commit: in the report to the owner.
+Outcomes:  none mapped yet. O2 and O3 are prepared by the money package and the SQL formulas;
+           they are marked proven when the tables exist.
+Decisions: D-15 shop assumptions; D-16 money package (bigint, refund rule, test tools);
+           D-14 updated (closed in code).
+Owner:     Needed: (1) take `docs/accountant/reference-figures-ar.html` to the shop's accountant
+           for signature; (2) add `DATABASE_CA_CERT` in Vercel (RUNBOOK, "Database certificate
+           authority"), then switch on "Enforce SSL" in Supabase. Until (2) is done the preview
+           of this branch does not start, by design.
+Next:      Plan items 2 to 4: tables, constraints, the server role, immutability triggers, write
+           functions with audit rows, then the API.
+Blockers:  none for continuing; the two owner items above before the end of the step.
+
+## 2026-11-26 — Step 2 — in progress
+Branch:    step-2-money-core
+Plan:      0. Carried from Step 1: the merge commit 68b6d6c on `main` passed CI run 45665062992
+              (seven jobs green, 2026-11-25); the main deployment answered `/api/health` with
+              status ok, database ok and that commit id.
+           1. `packages/money`: integer halalas as branded `bigint`, one rounding function, the VAT
+              rule D-13, refund allocation; unit, property and mutation tests (100% branch
+              coverage, mutation score 85 or more); golden baskets under `tests/golden/` and an
+              Arabic page of reference figures for the shop's accountant.
+           2. Database: tables with named constraints, row level security, a least-privilege
+              server role, immutability triggers, the per-store counter and hash chain, deferred
+              total checks that use the same integer formula as TypeScript, an audit row in every
+              write function; pgTAP for each constraint, trigger and role.
+           3. Write functions, one per operation: create sale, record payment, issue (signer
+              faked behind `ZatcaProvider`), cancel, credit note; idempotency keys stored with
+              the sale.
+           4. API under `/api/v1`: one route wrapper (auth declaration and strict schema), error
+              catalogue and problem responses, logger with redaction, device enrolment, cashier
+              sign-in (Argon2id, lockout), sessions, items and users, sale flow; OpenAPI contract
+              in `packages/contracts` with generated types.
+           5. A bare staging "test bench" page; close D-14 (CA-verified database TLS).
+           6. `docs/OUTCOMES.md`: O1 to O13 each mapped to a named passing test; self-review;
+              end-of-step report; stop.
+Done:      - Branch created from `main` at 68b6d6c; status set to in progress.
+Evidence:  none yet for this step.
+Outcomes:  none yet.
+Decisions: D-15 (working assumptions about the shop, to confirm).
+Owner:     Shop answers are still open; the step works on the assumptions in D-15. The owner
+           will be asked for one action to close D-14 and to take the reference figures to the
+           shop's accountant.
+Next:      `packages/money` and the golden baskets.
+Blockers:  none.
+
 ## 2026-11-25 — Step 1 — merged
 Branch:    step-1-guardrails (deleted after the merge)
 Done:      - The owner checked the Vercel preview of 3e6a8b9: `/api/health` returned status ok,

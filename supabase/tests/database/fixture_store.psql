@@ -1,0 +1,15 @@
+-- Shared fixture (not a test file: its .psql extension keeps it out of the test run) for the pgTAP files that \ir it: a store with its owner, a cashier, an
+-- item at 50.00 and an enrolled device, all made with the write functions as `app_server`.
+-- psql variables set here: store_id, owner_id, cashier_id, item_id, device_id.
+grant usage on schema extensions to app_server;
+set local role app_server;
+select (r ->> 'storeId') as store_id, (r ->> 'ownerId') as owner_id
+  from app.create_store('Fixture Shop', '399999999900003', '1010010000', 'Street', '2322',
+    '2323', 'District', 'Riyadh', '23333', '900', 'Owner', null) as r \gset
+select app.create_item(:'store_id', :'owner_id', 'Item at 50.00', 5000, null) as item_id \gset
+select app.create_cashier(:'store_id', :'owner_id', '1001', 'Cashier', repeat('p', 40), null)
+  as cashier_id \gset
+select app.create_enrolment_code(:'store_id', :'owner_id', 'Handheld', repeat('e', 64), 15, null)
+  as device_id \gset
+select app.enrol_device(repeat('e', 64), repeat('d', 64), null);
+reset role;

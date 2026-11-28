@@ -21,6 +21,14 @@ export default defineConfig({
   test: {
     allowOnly: false, // TST-1
     passWithNoTests: false,
+    coverage: {
+      // TST-8, TST-12: coverage is measured for the money package only; it must be complete.
+      provider: 'v8',
+      include: ['packages/money/src/**/*.ts'],
+      exclude: ['**/*.test.ts', 'packages/money/src/index.ts'],
+      thresholds: { branches: 100, functions: 100, lines: 100, statements: 100 },
+      reporter: ['text'],
+    },
     projects: [
       {
         ...shared,
@@ -44,7 +52,11 @@ export default defineConfig({
           name: 'integration',
           environment: 'node',
           sequence: { shuffle: true },
-          include: ['apps/web/src/**/*.int.test.ts', 'spikes/**/*.int.test.ts'],
+          include: [
+            'apps/web/src/**/*.int.test.ts',
+            'packages/**/*.int.test.ts',
+            'spikes/**/*.int.test.ts',
+          ],
           // One database is shared, so integration files run one after another.
           fileParallelism: false,
           testTimeout: 30_000,

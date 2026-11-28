@@ -7,6 +7,9 @@
     "node": "24.x"
   },
   "dependencies": {
+    "@mini-cashier/contracts": "0.0.0",
+    "@mini-cashier/money": "0.0.0",
+    "@vercel/functions": "3.11.3",
     "next": "16.4.6",
     "pg": "8.23.1",
     "react": "19.3.1",
@@ -24,7 +27,7 @@
     "vitest": "5.1.2"
   },
   "scripts": {
-    "dev": "APP_ENV=local DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres next dev",
+    "dev": "APP_ENV=local DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres?options=-c%20role%3Dapp_server' PIN_PEPPER=local-only-pepper-that-protects-no-real-pin BENCH_SETUP_TOKEN=local-bench-token-that-opens-nothing-real next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",

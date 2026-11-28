@@ -48,6 +48,11 @@ const syntaxBans = {
       "CallExpression[callee.name='randomUUID'], MemberExpression[property.name='randomUUID']",
     message: 'TS-8: no ambient ids. Take ids from the injected IdGenerator.',
   },
+  moneyArithmetic: {
+    selector:
+      'BinaryExpression[operator=/^(\\+|-|\\*|\\/|%|\\*\\*)$/] > :matches(Identifier[name=/Halalas$/], MemberExpression[property.name=/Halalas$/]), AssignmentExpression[operator=/^(\\+=|-=|\\*=|\\/=|%=)$/] > :matches(Identifier[name=/Halalas$/], MemberExpression[property.name=/Halalas$/])',
+    message: 'MON-2: no arithmetic on an amount outside packages/money. Call the money package.',
+  },
   dangerousHtml: {
     selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
     message: 'SEC-9: no dangerouslySetInnerHTML.',
@@ -80,6 +85,7 @@ export default defineConfig(
     '**/build/',
     '**/.gradle/',
     '**/vendor/',
+    '.stryker-tmp/',
     // Not TypeScript: each has its own toolchain (see the per-folder CLAUDE.md files).
     'apps/android/',
     'services/',
@@ -160,9 +166,30 @@ export default defineConfig(
   },
 
   {
+    // TS-8: the one module that makes ids, and the bench's browser helper, which makes an
+    // Idempotency-Key per action as a handheld does.
+    files: ['apps/web/src/server/ids.ts', 'apps/web/src/app/bench/bench-api.ts'],
+    rules: { 'no-restricted-syntax': restrictedSyntax(['randomUuid']) },
+  },
+
+  {
     // Command-line entry points of the repository checks print their report to the terminal.
     files: ['tools/**/main.ts', 'spikes/**/main.ts'],
     rules: { 'no-console': 'off' },
+  },
+
+  {
+    // MON-2: the money package is where amount arithmetic lives. The Step 1 spikes are kept as
+    // a record and did their own arithmetic before the package existed.
+    files: ['packages/money/**/*.ts', 'spikes/**/*.ts'],
+    rules: { 'no-restricted-syntax': restrictedSyntax(['moneyArithmetic']) },
+  },
+
+  {
+    // TS-3 exemption: a brand can only be applied with `as`. These three files are the brand
+    // constructors (MON-6); each validates the value before it brands it.
+    files: ['packages/money/src/{halalas,quantity,basis-points}.ts'],
+    rules: { '@typescript-eslint/consistent-type-assertions': 'off' },
   },
 
   {
@@ -190,6 +217,7 @@ export default defineConfig(
       'apps/web/next.config.ts',
       'apps/web/playwright.config.ts',
       'vitest.config.ts',
+      'packages/money/vitest.mutation.config.ts',
     ],
     rules: { 'no-restricted-exports': 'off' },
   },

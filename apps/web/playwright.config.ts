@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { localBenchToken, localDatabaseUrl, localPinPepper } from './src/server/local-settings';
 
 const port = 3100;
 
@@ -19,10 +20,12 @@ export default defineConfig({
     url: `http://127.0.0.1:${String(port)}/api/health`,
     reuseExistingServer: false,
     timeout: 180_000,
-    // The local Supabase database (`npm run db:start`); not a secret.
+    // The local Supabase database as the server role, and a pepper that protects no real PIN.
     env: {
       APP_ENV: 'local',
-      DATABASE_URL: 'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
+      DATABASE_URL: localDatabaseUrl,
+      PIN_PEPPER: localPinPepper,
+      BENCH_SETUP_TOKEN: localBenchToken,
     },
   },
 });

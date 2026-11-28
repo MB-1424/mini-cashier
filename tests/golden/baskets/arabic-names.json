@@ -1,0 +1,50 @@
+{
+  "name": "arabic-names",
+  "title": "Arabic item names",
+  "titleAr": "قهوة وشاي وماء",
+  "vatRateBasisPoints": 1500,
+  "lines": [
+    {
+      "name": "قهوة عربية",
+      "unitPriceHalalas": 2300,
+      "quantity": 2
+    },
+    {
+      "name": "شاي بالنعناع",
+      "unitPriceHalalas": 1150,
+      "quantity": 3
+    },
+    {
+      "name": "ماء",
+      "unitPriceHalalas": 690,
+      "quantity": 5
+    }
+  ],
+  "expected": {
+    "lines": [
+      {
+        "grossHalalas": 4600,
+        "netHalalas": 4000,
+        "vatHalalas": 600,
+        "netWithVatHalalas": 4600
+      },
+      {
+        "grossHalalas": 3450,
+        "netHalalas": 3000,
+        "vatHalalas": 450,
+        "netWithVatHalalas": 3450
+      },
+      {
+        "grossHalalas": 3450,
+        "netHalalas": 3000,
+        "vatHalalas": 450,
+        "netWithVatHalalas": 3450
+      }
+    ],
+    "netHalalas": 10000,
+    "vatHalalas": 1500,
+    "totalWithVatHalalas": 11500,
+    "roundingHalalas": 0,
+    "payableHalalas": 11500
+  }
+}

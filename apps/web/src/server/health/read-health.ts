@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Pool } from 'pg';
 import type { Env } from '../env';
+import type { Logger } from '../logging/logger';
 
 export interface Health {
   /** `degraded` when the server is up but cannot reach the database. */
@@ -11,20 +12,32 @@ export interface Health {
   readonly database: 'ok' | 'unreachable';
 }
 
-async function canReachDatabase(pool: Pick<Pool, 'query'>): Promise<boolean> {
+/** The error code of a failed connection, for example `ECONNREFUSED` or a TLS error code. */
+function codeOf(error: unknown): string {
+  return typeof error === 'object' && error !== null && 'code' in error
+    ? String(error.code)
+    : 'unknown';
+}
+
+async function canReachDatabase(pool: Pick<Pool, 'query'>, logger: Logger): Promise<boolean> {
   try {
     await pool.query('select 1');
     return true;
-  } catch {
-    // ERR-3: the failure is reported to the caller as `unreachable`. The reason is not exposed
-    // (ERR-2); it is logged once the application logger exists (Step 2).
+  } catch (error) {
+    // ERR-3: logged and reported as `unreachable`. Only the error code is logged: a database
+    // error message can name hosts and users, and the client gets no detail at all (ERR-2).
+    logger.log('error', 'health.database_unreachable', { errorCode: codeOf(error) });
     return false;
   }
 }
 
 /** Reports whether the server is up, which build it runs, and whether the database answers. */
-export async function readHealth(env: Env, pool: Pick<Pool, 'query'>): Promise<Health> {
-  const isDatabaseUp = await canReachDatabase(pool);
+export async function readHealth(
+  env: Pick<Env, 'APP_ENV' | 'VERCEL_GIT_COMMIT_SHA'>,
+  pool: Pick<Pool, 'query'>,
+  logger: Logger,
+): Promise<Health> {
+  const isDatabaseUp = await canReachDatabase(pool, logger);
   return {
     status: isDatabaseUp ? 'ok' : 'degraded',
     environment: env.APP_ENV,

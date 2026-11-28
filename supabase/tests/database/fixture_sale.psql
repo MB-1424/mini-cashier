@@ -1,0 +1,8 @@
+-- Prices 3 × 50.00 under D-13 (what packages/money sends): net 130.43, VAT 19.56,
+-- total 149.99, rounding 0.01, payable 150.00. Sets the psql variable three_at_50.
+select jsonb_build_object(
+  'vatRateBasisPoints', 1500, 'netHalalas', 13043, 'vatHalalas', 1956,
+  'totalWithVatHalalas', 14999, 'roundingHalalas', 1, 'payableHalalas', 15000,
+  'lines', jsonb_build_array(jsonb_build_object(
+    'itemId', :'item_id', 'unitPriceHalalas', 5000, 'quantity', 3, 'grossHalalas', 15000,
+    'netHalalas', 13043, 'vatHalalas', 1956, 'netWithVatHalalas', 14999)))::text as three_at_50 \gset

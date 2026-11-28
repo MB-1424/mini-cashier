@@ -1,0 +1,28 @@
+{
+  "name": "one-at-1",
+  "title": "1 × 1.00",
+  "titleAr": "حبة واحدة بسعر 1.00",
+  "vatRateBasisPoints": 1500,
+  "lines": [
+    {
+      "name": "Item at 1.00",
+      "unitPriceHalalas": 100,
+      "quantity": 1
+    }
+  ],
+  "expected": {
+    "lines": [
+      {
+        "grossHalalas": 100,
+        "netHalalas": 87,
+        "vatHalalas": 13,
+        "netWithVatHalalas": 100
+      }
+    ],
+    "netHalalas": 87,
+    "vatHalalas": 13,
+    "totalWithVatHalalas": 100,
+    "roundingHalalas": 0,
+    "payableHalalas": 100
+  }
+}
