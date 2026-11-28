@@ -158,6 +158,26 @@ describe('confirming a sale', () => {
     });
   });
 
+  it('takes the issue time from the database clock, never from the device (O1)', async () => {
+    const created = sale.parse((await createThreeAtFifty()).json);
+
+    const confirmed = issuedDocument.parse(
+      (
+        await callRoute(confirmSaleRoute, deps, {
+          ...device,
+          params: { saleId: created.id },
+          body: { method: 'cash' },
+        })
+      ).json,
+    );
+    const stored = await pool.query<{ issued_at: Date }>(
+      'select issued_at from app.documents where id = $1',
+      [confirmed.id],
+    );
+
+    expect(confirmed.issuedAt).toBe(stored.rows[0]?.issued_at.toISOString());
+  });
+
   it('records a card payment with its approval reference (O9)', async () => {
     const created = sale.parse((await createThreeAtFifty()).json);
 

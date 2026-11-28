@@ -7,14 +7,15 @@
     "node": "24.x"
   },
   "dependencies": {
+    "@mini-cashier/contracts": "0.0.0",
+    "@mini-cashier/money": "0.0.0",
+    "@vercel/functions": "3.11.3",
     "next": "16.4.6",
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
-    "zod": "4.6.7",
-    "@mini-cashier/contracts": "0.0.0",
-    "@mini-cashier/money": "0.0.0"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

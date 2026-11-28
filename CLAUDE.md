@@ -45,12 +45,11 @@ Update this block at the end of every work session and at every status change.
 
 - Current step: 2
 - Branch: `step-2-money-core`
-- State: in progress
-- Next action: plan items 2 to 4 in `docs/PROGRESS.md` (tables and constraints, server role, immutability, write functions with audit rows, then the API)
-- Done so far in this step: `packages/money` with golden figures and the accountant's page; SQL money formulas with the cross-check; D-14 closed in code; the logger
+- State: awaiting approval
+- Next action: wait for the owner's "تمام" or "go" to the Step 2 report; then re-run every check, record the merge, merge into `main`, confirm `main` is green and delete the branch. Do not start Step 3 before that
 - Last approved merge: Step 1, approved by the owner on 2026-11-25 (merge 68b6d6c, CI run 45665062992 green on `main`)
 - Owner decisions in force: VAT rule D-13 (fixed); no branch protection, CI and `guard` are the lock (D-9); on the production database the agent never confirms a migration itself (RUNBOOK); Step 2 works on the shop assumptions in D-15 until the shop answers arrive
-- Open owner items: the accountant signs `docs/accountant/reference-figures-ar.html`; `DATABASE_CA_CERT` in Vercel and "Enforce SSL" in Supabase (RUNBOOK); shop answers
+- Open owner items: staging settings (RUNBOOK "Staging settings for Step 2"); try the bench; the accountant signs `docs/accountant/reference-figures-ar.html`; PIN length and owner routes in Step 4 (D-17); shop answers
 - Blockers: none
 
 ## 4. The six steps
@@ -60,7 +59,7 @@ Status values: `todo`, `in progress`, `awaiting approval`, `merged`. "Build" and
 | Step | Goal | Status | Detail |
 |---|---|---|---|
 | 1 | Guardrails and proofs: a wired project where unverified work cannot pass, plus four spikes | merged (approved 2026-11-25) | Part F, Step 1 |
-| 2 | Money core, database and sale API with a faked signer | in progress | Part F, Step 2 |
+| 2 | Money core, database and sale API with a faked signer | awaiting approval | Part F, Step 2 |
 | 3 | ZATCA: sign, QR, report exactly once, credit notes | todo | Part F, Step 3 |
 | 4 | Plain owner web panel | todo | Part F, Step 4 |
 | 5 | Android cashier app: full sale flow, printed | todo | Part F, Step 5 |
@@ -114,15 +113,17 @@ Keep this table current when a command changes.
 | Type-check | `npm run typecheck` |
 | Lint | `npm run lint` (formatting: `npm run format:check`, fix with `npm run format`) |
 | Unit tests, and one test file | `npm run test:unit`; `npx vitest run <path to file>` |
+| Money package targets (TST-8) | `npm run test:money-coverage` (100% coverage); `npm run test:mutation` (score at least 85) |
 | Database reset from zero, and database tests | `npm run db:reset`; `npm run db:test` (starts the local database, resets it, runs pgTAP) |
-| Integration tests (local database) | `npm run test:int` (starts the local database; holds spike 3 so far, API route tests from Step 2) |
+| Integration tests (local database) | `npm run test:int` (starts the local database; API tests run as `app_server`) |
 | End-to-end (Playwright) | `npm run test:e2e` |
 | Signer checks (run in `services/zatca-signer/`) | `composer check` (from the root: `npm run signer:check`) |
 | Android checks | `npm run android:check` (unit tests, Android Lint, debug build). The Gradle project lives in `spikes/4-hello-receipt/` until Step 5 builds `apps/android/`. Needs a JDK 17: on the owner's Mac prefix the command with `JAVA_HOME=/opt/homebrew/opt/openjdk@17` |
 | Guard check | `npm run guard` (compares with `origin/main`; another base: `npm run guard -- --base <ref>`) |
 | Repository checks (secrets, env example, tsconfig, pins, outcomes map) | `npm run check:repo` |
 | Web build as the host does it (CI job `host-build`; not part of `npm run check`) | in a clean clone, inside `apps/web`: `CI=1 npm install`, then `CI=1 npm run build`. Anything the web build needs must be declared in `apps/web/package.json` |
-| Start the app locally | `npm run db:start`, then `npm run dev` (http://localhost:3000, health at `/api/health`) |
+| Start the app locally | `npm run db:start`, then `npm run dev` (http://localhost:3000, health at `/api/health`, test bench at `/bench` with the token in `apps/web/src/server/local-settings.ts`) |
+| Regenerate generated files | `npm run contracts` (OpenAPI from the Zod schemas); `npm run accountant-page` (the accountant's page from the golden files) |
 
 ## 8. Stop and ask the owner when
 

@@ -1,7 +1,7 @@
 -- DB-9, DB-16, SEC-3, SEC-5: each write function does its one job as `app_server`, refuses
 -- the actors and states it must refuse, and writes its audit row in the same transaction.
 begin;
-select plan(65);
+select plan(67);
 \ir fixture_store.psql
 \ir fixture_sale.psql
 select set_config('fixture.three_at_50', :'three_at_50', true);
@@ -140,6 +140,20 @@ reset role;
 select lives_ok('set constraints all immediate', 'the issued invoice passes every check made at commit');
 set constraints all deferred;
 set local role app_server;
+
+-- ----------------------------------------------- a payment whose result is unknown (O9)
+select (app.create_sale(:'store_id', :'cashier_id', :'device_id', gen_random_uuid(), repeat('u', 64),
+  null, :'three_at_50') -> 'body' ->> 'id') as unknown_sale_id \gset
+select (app.record_payment(:'store_id', :'cashier_id', :'device_id', :'unknown_sale_id',
+  gen_random_uuid(), repeat('u', 64), 'cash', null, null) ->> 'paymentId') as unknown_payment_id \gset
+reset role;
+update app.payments set state = 'unknown', resolved_at = now() where id = :'unknown_payment_id';
+set local role app_server;
+select throws_ok(format($$select app.cancel_sale(%L, %L, %L, %L, gen_random_uuid(), repeat('u', 64), null)$$,
+    :'store_id', :'cashier_id', :'device_id', :'unknown_sale_id'),
+  'MC028', null, 'a sale whose payment result is unknown cannot be cancelled (O9)');
+select throws_ok(format($$select app.begin_issue(%L, %L)$$, :'store_id', :'unknown_payment_id'),
+  'MC028', null, 'a payment whose result is unknown is never treated as approved (O9)');
 
 -- ------------------------------------------------------------------------ item edits
 select lives_ok(format($$select app.update_item(%L, %L, %L, 'Renamed', 6000, true, null)$$, :'store_id', :'owner_id', :'item_id'),

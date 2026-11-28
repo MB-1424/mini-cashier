@@ -17,8 +17,8 @@ Local database image: see `docs/DECISIONS.md` D-7.
 
 | Name | Database | Hosting | State |
 |---|---|---|---|
-| local | Supabase CLI (Docker) | `npm run dev` | working |
-| staging | Supabase project `mini-cashier-staging` (linked; migrations applied with `npx supabase db push --remote`) | Vercel project `mini-cashier`, root directory `apps/web`; variables `APP_ENV=staging`, `DATABASE_URL` (transaction pooler, port 6543) | database migrated on 2026-11-25; the owner confirmed `/api/health` on the preview of 3e6a8b9 (status ok, database ok) |
+| local | Supabase CLI (Docker); the app connects as `app_server` | `npm run dev` (bench at `/bench`) | working |
+| staging | Supabase project `mini-cashier-staging` (linked; migrations applied with `npx supabase db push --remote`) | Vercel project `mini-cashier`, root directory `apps/web`; variables `APP_ENV=staging`, `DATABASE_URL` (transaction pooler, port 6543) | all migrations up to 20261128092000 applied on 2026-11-28 (Step 2); waiting for the owner's Step 2 settings above |
 | production | not created | not created | Step 6 |
 
 ## Staging: apply migrations
@@ -45,6 +45,36 @@ run `CI=1 npm install` and `CI=1 npm run build`.
 
 The Node version comes from `engines.node` in `apps/web/package.json` (24.x); Vercel prints a
 notice that this overrides the project setting, which is expected.
+
+### Staging settings for Step 2 (owner, one time)
+
+Since Step 2 the server connects as the least-privilege role `app_server` (D-19) and needs
+three more variables. Secrets are typed only into Vercel or psql, never into a chat, a file in
+the repository, or the Supabase SQL editor (its history and `pg_stat_statements` keep the text
+of `ALTER ROLE ... PASSWORD`).
+
+1. **Password for `app_server`.** Make a long random password in a password manager. In a
+   terminal: `psql "<the Session pooler connection string from Supabase, Connect>"`, enter the
+   `postgres` database password, then type `\password app_server` and enter the new password
+   twice. psql sends only its SCRAM hash. Type `\q` to leave.
+2. **`DATABASE_URL` in Vercel** (Production and Preview): the Transaction pooler string from
+   Supabase, Connect, with the user changed from `postgres.<project-ref>` to
+   `app_server.<project-ref>` and the new password in place of `[YOUR-PASSWORD]`.
+   No `sslmode` in the string.
+3. **`PIN_PEPPER` in Vercel** (Production and Preview): at least 32 random characters from the
+   password manager. Never change it later: every stored PIN would stop working.
+4. **`DATABASE_CA_CERT` in Vercel**: see the next section.
+5. **`BENCH_SETUP_TOKEN` in Vercel** (Preview only, never Production): at least 24 random
+   characters. It is typed into the bench page's setup box.
+6. Redeploy the preview; `/api/health` must answer `database: ok`.
+
+### Test bench (staging)
+
+Open `<preview URL>/bench`. Type the bench token, press the setup button: it makes a fresh
+dummy store and shows a cashier code, PIN and enrolment code. Then enrol and sign in, enter
+quantities, create the sale, and pay cash or card, send the same confirmation twice, or
+cancel. Every reply of the server is shown as it arrived. Invoices are not signed until
+Step 3. The bench answers 404 in production and wherever `BENCH_SETUP_TOKEN` is not set.
 
 ### Database certificate authority (D-14)
 

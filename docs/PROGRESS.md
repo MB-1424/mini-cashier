@@ -22,6 +22,33 @@ Blockers:  <or "none">
 
 ## Log
 
+## 2026-11-28 — Step 2 — awaiting approval
+Branch:    step-2-money-core
+Done:      - Database: role `app_server`, tables with 110 named constraints, immutability of issued
+             rows, commit-time checks (totals, paid = payment = invoice, refunds, counter and
+             hash chain), one write function per operation with its audit row (D-19).
+           - API `/api/v1` for the handheld: enrol, sign in and out, items, create, read, confirm
+             (pay and issue under the counter lock) and cancel a sale; one route wrapper, error
+             catalogue in Arabic, logger with redaction; owner management as database and
+             feature functions, routes in Step 4 (D-17). Contract in Zod, OpenAPI generated (D-18).
+           - Staging test bench `/bench` (staging and local only).
+           - Staging database: all migrations up to 20261128092000 applied.
+           - Guardrails added: every database constraint and trigger is named in a test; the
+             catalogue test caught functions left executable by PUBLIC (fixed); the role test
+             caught six unindexed foreign keys (fixed).
+           - `docs/OUTCOMES.md`: O1 to O13 mapped to named passing tests.
+Evidence:  in the report to the owner (the full `npm run check` and the CI run of the last commit).
+Outcomes:  O1 to O13 proven (see `docs/OUTCOMES.md`); O12 device side in Step 5.
+Decisions: D-15 shop assumptions; D-16 money package; D-17 API and authentication; D-18 contract;
+           D-19 database design; D-14 closed in code, waiting for the owner's settings.
+Owner:     (1) staging settings in RUNBOOK "Staging settings for Step 2" (app_server password,
+           DATABASE_URL, PIN_PEPPER, DATABASE_CA_CERT, BENCH_SETUP_TOKEN, Enforce SSL);
+           (2) try sell, double-submit and cancel on the bench; (3) take
+           `docs/accountant/reference-figures-ar.html` to the shop's accountant;
+           (4) answer: PIN length (D-17), owner routes in Step 4 (D-17); (5) shop answers.
+Next:      Wait for "تمام". No merge before.
+Blockers:  none for the review; the owner's staging settings for the bench.
+
 ## 2026-11-26 — Step 2 — in progress (end of first session)
 Branch:    step-2-money-core
 Done:      - Plan item 1, complete: `packages/money` (branded bigint amounts, one rounding function,

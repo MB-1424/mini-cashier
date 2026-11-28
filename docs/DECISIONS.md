@@ -306,6 +306,8 @@ Update 2026-11-26 (step 2): closed in code. A hosted server now refuses to start
                   against the given authority". A failed health check now logs the error code.
                   Active on staging once the owner has added the variable (RUNBOOK); the owner
                   then switches on "Enforce SSL on incoming connections".
+Update 2026-11-28 (step 2): still waiting for the owner to add `DATABASE_CA_CERT` on Vercel
+                  (RUNBOOK). The code side is done and tested.
 
 ## D-15 — Working assumptions about the shop (to confirm)            (2026-11-26, step 2)
 Plan said:        Part G: before Step 1 the owner asks the shop about its ZATCA status, revenue,
@@ -354,3 +356,87 @@ Verified by:      `npm run test:money-coverage`: 100% statements, branches, func
                   `tests/golden/`, calculated independently.
 Rollback:         amounts could become branded numbers by changing the three brand files and the
                   JSON functions; the rule and the golden files would not change.
+
+## D-17 — Step 2 API: authentication, PINs and the scope of the owner routes            (2026-11-28, step 2)
+Plan said:        E6: cashier code + PIN checked on the server, lock after 5 failures, short session;
+                  SEC-2: Argon2id with a pepper, library benchmarked; SEC-3: decide PIN length and
+                  trivial-PIN rejection with the owner in Step 2; API-5/API-6: every state-changing
+                  POST carries an Idempotency-Key and a completed key replays its response;
+                  Step 2 Build: "items and users API".
+Done instead:     (1) Argon2id from Node's own `node:crypto` (Node 24.7+, "Stable" crypto module):
+                  m = 19456 KiB, t = 2, p = 1, 16-byte salt, 32-byte tag, pepper `PIN_PEPPER`,
+                  PHC string. No dependency. About 25 ms per check on the owner's Mac.
+                  (2) PINs are 4 to 8 digits and user codes 3 to 8 digits (assumption, to confirm
+                  with the owner). Trivial-PIN rejection belongs where a PIN is set, the owner
+                  panel (Step 4); the bench makes only non-trivial PINs.
+                  (3) Enrolment and sign-in require an Idempotency-Key like every POST, but a
+                  completed key cannot replay its answer: the answer holds a token that is shown
+                  once and never stored (SEC-4). A repeated enrolment fails (the code is used);
+                  a repeated sign-in simply signs in again.
+                  (4) Every failed sign-in looks the same and takes as long as a wrong PIN
+                  (ERR-8): an unknown user is checked against an unmatchable hash.
+                  (5) Device token in `X-Device-Token`, cashier session in `Authorization:
+                  Bearer`, both 32 random bytes; sessions last 12 hours.
+                  (6) "Items and users API" in Step 2 means what the handheld calls: the item list
+                  and cashier sign-in/sign-out. The owner's management (items, prices, users, PIN
+                  reset, devices, refunds) is built now as database functions and, for refunds, a
+                  tested feature function; its routes come with owner sign-in in Step 4 (plan E6:
+                  Supabase Auth with a second factor), because a route without owner
+                  authentication must not exist.
+                  (7) Rate limiting (SEC-6) is not built yet; the per-user lockout and the
+                  single-use, expiring enrolment codes are the protection until Step 6.
+Why it is better: No native dependency to build or audit for hashing; the behaviour of every
+                  failure is tested (devices-and-sessions.int.test.ts).
+Future check:     security: confirm PIN length with the owner; add rate limiting in Step 6;
+                  re-benchmark Argon2 on Vercel before go-live (SEC-2).
+Verified by:      https://nodejs.org/docs/latest-v24.x/api/crypto.html (crypto.argon2);
+                  tests "locks the cashier on the fifth wrong PIN, even against five attempts at
+                  once", "answers a wrong PIN and an unknown user exactly alike (ERR-8)".
+Rollback:         swap `auth/pin-hash.ts` for a library behind the same two functions.
+
+## D-18 — The API contract is Zod; OpenAPI is generated from it            (2026-11-28, step 2)
+Plan said:        API-8: the OpenAPI document in `packages/contracts` is the single source;
+                  TypeScript and Kotlin types are generated from it.
+Done instead:     The Zod schemas in `packages/contracts/src/schemas.ts` are the single source.
+                  The server parses requests with them and the API tests parse every response
+                  with them. `openapi.json` is generated from them with Zod's own
+                  `z.toJSONSchema` (`npm run contracts`); a test fails if the file is stale.
+                  Kotlin types are generated from `openapi.json` in Step 5.
+Why it is better: One schema both validates at run time and documents; no hand-written YAML
+                  to drift, and no extra dependency (Zod 4 has JSON Schema output built in).
+Future check:     maintenance: Step 5 picks the Kotlin generator; API-9 (additive changes only)
+                  is reviewed on the schema diff.
+Verified by:      `packages/contracts/src/openapi.test.ts`; https://zod.dev/json-schema
+Rollback:         keep `openapi.json` as the hand-edited source and drop the generator.
+
+## D-19 — Step 2 database design            (2026-11-28, step 2)
+Plan said:        E4, DB-7 to DB-13, DB-16, API-5; D-8 (spike 3).
+Done instead:     (1) One login role `app_server` with least privilege: no DELETE or TRUNCATE
+                  anywhere, no UPDATE on issued or audit rows, owns nothing, row level security
+                  with a policy for it only. Every function is `security invoker`.
+                  (2) Issuing is two functions in one transaction, `begin_issue` (locks the
+                  counter, then the sale, then the payment) and `finish_issue`, with the signer
+                  called between them (plan E4). Credit notes follow the same pattern.
+                  (3) Idempotency: the key table plus a transaction advisory lock per key; the
+                  confirmation's key is the payment's intent id (plan E8).
+                  (4) Commit-time checks (constraint triggers): totals = lines, paid = approved
+                  payment = invoice, credit-note units contiguous, counter and hash chain.
+                  (5) Business failures raise SQLSTATE MC020–MC039, translated in one function
+                  (ERR-4); MC001–MC019 are bugs.
+                  (6) Local runs and tests connect as `app_server` through the connection option
+                  `-c role=app_server` (`grant app_server to postgres with set true`), so they
+                  have exactly the server's privileges.
+                  (7) A per-schema `alter default privileges ... revoke` has no effect on PUBLIC
+                  in PostgreSQL; every migration that creates functions revokes explicitly. The
+                  catalogue test caught this.
+                  (8) `attachDatabasePool` from `@vercel/functions` 3.11.3 (Apache-2.0, Vercel's
+                  own package) closes idle connections before Vercel suspends an instance.
+Why it is better: The rules hold whatever the TypeScript does; every one is tested by name
+                  (`tools/checks/database-coverage.ts` fails if a constraint or trigger has no
+                  named test).
+Future check:     staging needs `app_server`'s password and a `DATABASE_URL` for that role
+                  (RUNBOOK); production gets the same in Step 6.
+Verified by:      pgTAP 265 tests; API integration tests as `app_server`;
+                  https://www.postgresql.org/docs/17/sql-alterdefaultprivileges.html;
+                  https://vercel.com/kb/guide/connection-pooling-with-functions
+Rollback:         not applicable.

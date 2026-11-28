@@ -7,12 +7,12 @@ reasoning; `docs/DECISIONS.md` holds every departure from it.
 
 | Part | Folder | State after Step 1 |
 |---|---|---|
-| API and owner panel (Next.js) | `apps/web` | skeleton: `/api/health` with a database check, Arabic RTL layout, validated env module, one `pg` pool |
+| API and owner panel (Next.js) | `apps/web` | `/api/v1` for the handheld (enrol, sign-in, items, sales, confirm, cancel), one route wrapper, error catalogue, staging test bench; the panel is Step 4 |
 | Cashier app (Kotlin) | `apps/android` | rules and Step 1 decisions; the proven toolchain and receipt printing live in `spikes/4-hello-receipt` |
 | ZATCA signer (PHP) | `services/zatca-signer` | skeleton: front controller and health handler; library chosen (D-12) |
-| Money and VAT arithmetic | `packages/money` | built in Step 2 |
-| API contract (OpenAPI) | `packages/contracts` | built in Step 2 |
-| Database (Supabase Postgres) | `supabase` | private schema `app`, pgTAP guardrail tests |
+| Money and VAT arithmetic | `packages/money` | the VAT rule D-13 and refunds, 100% coverage, mutation score 100 |
+| API contract | `packages/contracts` | Zod schemas, `openapi.json` generated from them (D-18) |
+| Database (Supabase Postgres) | `supabase` | schema `app`: tables, constraints, immutability, commit-time checks, one function per operation, role `app_server` (D-19) |
 | Approved sample documents | `tests/golden` | first files arrive with the spikes and Step 2 |
 | Repository checks | `tools` | `guard` and the small checks named in the standards |
 
